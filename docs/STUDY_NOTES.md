@@ -24,3 +24,8 @@
 - 로그인 하려면 회원가입 → 회원가입 하려면 회원 테이블 → Member 엔티티부터 만든다.
 - 초기 데이터: system, admin, user1, user2, user3 (비번 모두 1234)
 - 아직 username 중복체크 없음
+
+## 5강 - 글/댓글에 작성자
+- Post, PostComment 에 `@ManyToOne(fetch = LAZY) Member author`
+  - LAZY: 글을 조회할 때마다 작성자까지 즉시 SELECT 하지 않도록 처음부터 지연로딩
+- 아직 "요청자가 누구인지" 알 방법이 없어서 컨트롤러에서는 작성자를 user1 로 하드코딩 (임시)
