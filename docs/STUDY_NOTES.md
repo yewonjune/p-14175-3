@@ -51,3 +51,13 @@
 - 메서드 파라미터 검증(`@NotBlank @Size`)이 동작하려면 컨트롤러에 `@Validated` 가 필요
   - 실패 시 `ConstraintViolationException` → GlobalExceptionHandler 에서 400-1 로 응답
 - **문제: 사칭 가능** — user2 가 `username=user1` 만 보내면 user1 인 척 할 수 있다.
+
+## 10강 - password 까지 받아서 사칭 차단
+- `?username=user1&password=1234` → 비밀번호가 맞아야 작성 가능
+- 해결: 비밀번호를 모르면 사칭할 수 없다.
+- 남은 문제
+  - 오류 응답이 통일되지 않는다
+    - 없는 username → NoSuchElementException → 404-1 "해당 데이터가 존재하지 않습니다."
+    - 틀린 password → IllegalArgumentException → 처리기가 없어서 500
+  - 매 요청마다 username/password 를 보내야 한다.
+  - 클라이언트(앱/브라우저)가 username/password 를 저장하고 있어야 한다.
