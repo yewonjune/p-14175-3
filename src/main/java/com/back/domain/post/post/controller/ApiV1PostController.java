@@ -84,6 +84,7 @@ public class ApiV1PostController {
             @NotBlank @Size(min = 30, max = 50) String apiKey
     ) {
         // 신분증 = apiKey. username/password 를 매번 보내지 않아도 된다.
+        // TODO: apiKey 는 사람이 외울 수 없으므로, 추후 로그인(username/password) 시 apiKey 를 발급받는 구조로 개선
         Member actor = memberService.findByApiKey(apiKey)
                 .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 apiKey 입니다."));
         Post post = postService.write(actor, reqBody.title, reqBody.content);
