@@ -13,11 +13,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/api/v1/posts")
 @RequiredArgsConstructor
 @Tag(name = "ApiV1PostController", description = "API 글 컨트롤러")
@@ -77,9 +79,11 @@ public class ApiV1PostController {
     @Transactional
     @Operation(summary = "작성")
     public RsData<PostDto> write(
-            @RequestBody @Valid PostWriteReqBody reqBody
+            @RequestBody @Valid PostWriteReqBody reqBody,
+            @NotBlank @Size(min = 2, max = 30) String username
     ) {
-        Member actor = memberService.findByUsername("user1").get(); // 임시: 아직 인증이 없으므로 작성자를 user1 로 고정
+        // username 파라미터 = 요청자가 내민 "신분증"
+        Member actor = memberService.findByUsername(username).get();
         Post post = postService.write(actor, reqBody.title, reqBody.content);
 
         return new RsData<>(
