@@ -173,4 +173,18 @@ public class ApiV1PostCommentControllerTest {
                 .andExpect(jsonPath("$.data.postId").value(postComment.getPost().getId()))
                 .andExpect(jsonPath("$.data.content").value("내용"));
     }
+
+    @Test
+    @DisplayName("댓글 단건조회, DTO 에는 필요한 값만 담긴다 (최소공개원칙)")
+    void t_minimumDisclosure() throws Exception {
+        mvc
+                .perform(
+                        get("/api/v1/posts/%d/comments/%d".formatted(1, 1))
+                )
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.author").doesNotExist())
+                .andExpect(jsonPath("$.post").doesNotExist())
+                .andExpect(jsonPath("$..password").doesNotExist());
+    }
 }
