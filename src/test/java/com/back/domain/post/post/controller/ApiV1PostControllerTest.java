@@ -1,5 +1,6 @@
 package com.back.domain.post.post.controller;
 
+import com.back.domain.member.member.service.MemberService;
 import com.back.domain.post.post.entity.Post;
 import com.back.domain.post.post.service.PostService;
 import org.hamcrest.Matchers;
@@ -29,6 +30,12 @@ public class ApiV1PostControllerTest {
     private MockMvc mvc;
     @Autowired
     private PostService postService;
+    @Autowired
+    private MemberService memberService;
+
+    private String apiKeyOf(String username) {
+        return memberService.findByUsername(username).get().getApiKey();
+    }
 
 
     @Test
@@ -36,7 +43,7 @@ public class ApiV1PostControllerTest {
     void t1() throws Exception {
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?username=user1&password=1234")
+                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -69,7 +76,7 @@ public class ApiV1PostControllerTest {
     void t7() throws Exception {
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?username=user1&password=1234")
+                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -96,7 +103,7 @@ public class ApiV1PostControllerTest {
     void t8() throws Exception {
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?username=user1&password=1234")
+                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -130,7 +137,7 @@ public class ApiV1PostControllerTest {
 
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?username=user1&password=1234")
+                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(wrongJsonBody)
                 )
@@ -268,11 +275,11 @@ public class ApiV1PostControllerTest {
     }
 
     @Test
-    @DisplayName("글 작성, without username")
-    void t_withoutUsername() throws Exception {
+    @DisplayName("글 작성, without apiKey")
+    void t_withoutApiKey() throws Exception {
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?password=1234")
+                        post("/api/v1/posts")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -288,15 +295,17 @@ public class ApiV1PostControllerTest {
                 .andExpect(handler().methodName("write"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.resultCode").value("400-1"))
-                .andExpect(jsonPath("$.msg").value("username-NotBlank-must not be blank"));
+                .andExpect(jsonPath("$.msg").value("apiKey-NotBlank-must not be blank"));
     }
 
     @Test
-    @DisplayName("글 작성, 존재하지 않는 username")
-    void t_wrongUsername() throws Exception {
+    @DisplayName("글 작성, 존재하지 않는 apiKey")
+    void t_wrongApiKey() throws Exception {
+        String wrongApiKey = "wrong-api-key-wrong-api-key-wrong-api-key"; // 길이 검증(30~50)은 통과하는 가짜 키
+
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?username=no-such-user&password=1234")
+                        post("/api/v1/posts?apiKey=" + wrongApiKey)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -312,15 +321,15 @@ public class ApiV1PostControllerTest {
                 .andExpect(handler().methodName("write"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.resultCode").value("401-1"))
-                .andExpect(jsonPath("$.msg").value("존재하지 않는 회원입니다."));
+                .andExpect(jsonPath("$.msg").value("존재하지 않는 apiKey 입니다."));
     }
 
     @Test
-    @DisplayName("글 작성, 틀린 password")
-    void t_wrongPassword() throws Exception {
-        ResultActions resultActions = mvc
+    @DisplayName("글 작성, apiKey 주인이 작성자가 된다")
+    void t_authorIsApiKeyOwner() throws Exception {
+        mvc
                 .perform(
-                        post("/api/v1/posts?username=user1&password=wrong")
+                        post("/api/v1/posts?apiKey=" + apiKeyOf("user2"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -329,13 +338,9 @@ public class ApiV1PostControllerTest {
                                         }
                                         """)
                 )
-                .andDo(print());
-
-        resultActions
-                .andExpect(handler().handlerType(ApiV1PostController.class))
-                .andExpect(handler().methodName("write"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.resultCode").value("401-2"))
-                .andExpect(jsonPath("$.msg").value("비밀번호가 일치하지 않습니다."));
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.authorId").value(memberService.findByUsername("user2").get().getId()))
+                .andExpect(jsonPath("$.data.authorName").value("유저2"));
     }
 }
