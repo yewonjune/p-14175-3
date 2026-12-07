@@ -29,3 +29,9 @@
 - Post, PostComment 에 `@ManyToOne(fetch = LAZY) Member author`
   - LAZY: 글을 조회할 때마다 작성자까지 즉시 SELECT 하지 않도록 처음부터 지연로딩
 - 아직 "요청자가 누구인지" 알 방법이 없어서 컨트롤러에서는 작성자를 user1 로 하드코딩 (임시)
+
+## 6강 - DTO 에 작성자 정보
+- PostDto: `authorId`, `authorName` 추가
+- PostCommentDto: `authorId`, `authorName`, `postId` 추가
+- `authorName` 은 `Member.getName()` (지금은 nickname) 을 쓴다.
+- Postman 컬렉션: `postman/p-14175-3.postman_collection.json` (baseURL 변수)
