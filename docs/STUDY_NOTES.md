@@ -45,3 +45,9 @@
   - 필요 없는 정보까지 노출되고(보안), 응답이 커지고, LAZY 연관관계를 줄줄이 로딩하게 된다.
 - 그래서 `authorId`, `authorName`, `postId` 처럼 "평평한" 값만 담는다.
 - 특히 Member 엔티티를 응답에 그대로 내보내면 password 같은 것이 새어나갈 수 있다 → 절대 금지
+
+## 9강 - username 파라미터 = 신분증 (1차 시도)
+- `POST /api/v1/posts?username=user1` 처럼 요청자가 누구인지 알려준다.
+- 메서드 파라미터 검증(`@NotBlank @Size`)이 동작하려면 컨트롤러에 `@Validated` 가 필요
+  - 실패 시 `ConstraintViolationException` → GlobalExceptionHandler 에서 400-1 로 응답
+- **문제: 사칭 가능** — user2 가 `username=user1` 만 보내면 user1 인 척 할 수 있다.
