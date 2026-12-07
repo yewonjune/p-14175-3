@@ -95,3 +95,15 @@
 - `username`, `apiKey` 모두 `@Column(unique = true)`
   - apiKey 로 회원을 "하나" 찾아야 하므로 중복되면 안 된다.
 - 주의: ddl-auto=update 라서 기존 db_dev 에 이미 회원이 있다면 apiKey 가 null 인 채로 남는다 → db_dev 파일 삭제 후 재시작
+
+## 15강 - 글 작성은 이제 apiKey 로 인증
+- `POST /api/v1/posts?apiKey=...`
+  - `@NotBlank @Size(min = 30, max = 50) String apiKey`
+  - 없으면 400-1, 못 찾으면 `401-1 존재하지 않는 apiKey 입니다.`
+  - apiKey 주인이 곧 글 작성자(actor)
+- 해결된 것
+  - 매 요청마다 username/password → apiKey 만 보내면 됨
+  - 클라이언트에 username/password 대신 apiKey 저장
+- apiKey 가 유출되는 것도 문제지만, username/password 가 유출되는 것보다는 낫다.
+- Postman: 컬렉션 변수 `apiKey` 에 user1 의 apiKey 를 넣고 "글 > 작성" 요청
+  - 확인용: H2 콘솔(`/h2-console`)에서 `select username, api_key from member;`
