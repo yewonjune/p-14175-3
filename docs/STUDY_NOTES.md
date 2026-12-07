@@ -89,3 +89,9 @@
   - 매 요청마다 개인정보(username/password)가 네트워크를 오간다.
   - 앱(클라이언트)이 username/password 를 저장하고 있다.
 - 다음 단계: 신분증을 username/password 대신 **API KEY** 로 바꾼다.
+
+## 14강 - 회원에게 apiKey
+- `Member.apiKey` = 가입 시 `UUID.randomUUID()` 로 발급 (36자)
+- `username`, `apiKey` 모두 `@Column(unique = true)`
+  - apiKey 로 회원을 "하나" 찾아야 하므로 중복되면 안 된다.
+- 주의: ddl-auto=update 라서 기존 db_dev 에 이미 회원이 있다면 apiKey 가 null 인 채로 남는다 → db_dev 파일 삭제 후 재시작
