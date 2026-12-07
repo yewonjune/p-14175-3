@@ -35,3 +35,13 @@
 - PostCommentDto: `authorId`, `authorName`, `postId` 추가
 - `authorName` 은 `Member.getName()` (지금은 nickname) 을 쓴다.
 - Postman 컬렉션: `postman/p-14175-3.postman_collection.json` (baseURL 변수)
+
+## 7강 - DTO 스펙이 바뀌면 테스트도 바뀌어야 한다
+- 응답에 필드가 추가됐으면 테스트에서도 그 필드를 검증해야 "스펙"이 고정된다.
+- 단건/다건/작성 응답 모두에 authorId, authorName (댓글은 postId 까지) 검증 추가
+
+## 8강 - DTO 에는 꼭 필요한 데이터만 (최소공개원칙)
+- 댓글 DTO 에 `author`, `post` 엔티티를 통째로 넣으면
+  - 필요 없는 정보까지 노출되고(보안), 응답이 커지고, LAZY 연관관계를 줄줄이 로딩하게 된다.
+- 그래서 `authorId`, `authorName`, `postId` 처럼 "평평한" 값만 담는다.
+- 특히 Member 엔티티를 응답에 그대로 내보내면 password 같은 것이 새어나갈 수 있다 → 절대 금지
