@@ -61,3 +61,14 @@
     - 틀린 password → IllegalArgumentException → 처리기가 없어서 500
   - 매 요청마다 username/password 를 보내야 한다.
   - 클라이언트(앱/브라우저)가 username/password 를 저장하고 있어야 한다.
+
+## 11강 - 오류 응답 통일 (ServiceException)
+- `ServiceException(resultCode, msg)` 하나로 실패를 표현
+  - 없는 회원 → `401-1 존재하지 않는 회원입니다.`
+  - 틀린 비번 → `401-2 비밀번호가 일치하지 않습니다.`
+- GlobalExceptionHandler 에서 처리
+  1. 처음엔 `ResponseEntity` 로 감싸서 상태코드 지정
+  2. 최종적으로는 `HttpServletResponse.setStatus()` 로 직접 지정하고 RsData 를 그대로 반환
+     (`@RestControllerAdvice` 라서 반환값이 바로 JSON 이 됨)
+- 해결: 오류 메세지 형식 통일
+- 남은 문제: 매 요청마다 username/password 전송, 클라이언트에 username/password 저장
