@@ -52,7 +52,7 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts",
+              "raw": "{{baseURL}}/api/v1/posts?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -60,6 +60,12 @@
                 "api",
                 "v1",
                 "posts"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             },
             "body": {
@@ -80,7 +86,7 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts",
+              "raw": "{{baseURL}}/api/v1/posts?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -88,11 +94,51 @@
                 "api",
                 "v1",
                 "posts"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             },
             "body": {
               "mode": "raw",
               "raw": "{\n    \"title\": \"\",\n    \"content\": \"내용\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "작성 - wrong apiKey",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/api/v1/posts?apiKey=wrong-api-key-wrong-api-key-wrong",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "wrong-api-key-wrong-api-key-wrong"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"제목\",\n    \"content\": \"내용\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -289,6 +335,10 @@
     {
       "key": "baseURL",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
     }
   ]
 }
