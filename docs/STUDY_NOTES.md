@@ -107,3 +107,23 @@
 - apiKey 가 유출되는 것도 문제지만, username/password 가 유출되는 것보다는 낫다.
 - Postman: 컬렉션 변수 `apiKey` 에 user1 의 apiKey 를 넣고 "글 > 작성" 요청
   - 확인용: H2 콘솔(`/h2-console`)에서 `select username, api_key from member;`
+
+## 16강 - apiKey 라고 탈취가 더 어려워지는 건 아니다
+- 네트워크/클라이언트에서 훔칠 수 있다는 점은 username/password 와 똑같다.
+- 다만 **피해 규모가 작아진다**
+  - 비밀번호는 다른 사이트에서도 재사용하는 경우가 많다 → 유출되면 다른 서비스까지 위험
+  - apiKey 는 이 서비스 전용 랜덤 값 → 유출돼도 이 서비스에 한정, 재발급(교체)하면 끝
+
+## 17강 - apiKey 는 외워서 쓸 수 없다
+- 사람은 `user1 / 1234` 는 기억하지만 `3f1c...-...` 같은 UUID 는 못 외운다.
+- 해결 예정: username/password 로 **로그인** 하면 서버가 apiKey 를 돌려주도록 구조 개선 (18강~)
+  - 사람은 username/password 만 기억하고, 앱이 받은 apiKey 를 저장해서 이후 요청에 사용
+
+## 1~17강 문제 해결 현황
+| 문제 | 상태 |
+| --- | --- |
+| 사칭이 가능하다 | 해결 (10강 password → 15강 apiKey) |
+| 오류 메세지가 통일되지 않는다 | 해결 (11강 ServiceException) |
+| 매 요청마다 username/password 를 포함해야 한다 | 해결 (15강 apiKey) |
+| 클라이언트에 username/password 가 저장된다 | 해결 (15강 apiKey) |
+| apiKey 는 외워서 쓰기 어렵다 | 미해결 → 로그인 기능으로 해결 예정 |
