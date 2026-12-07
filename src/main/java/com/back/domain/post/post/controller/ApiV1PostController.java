@@ -80,10 +80,12 @@ public class ApiV1PostController {
     @Operation(summary = "작성")
     public RsData<PostDto> write(
             @RequestBody @Valid PostWriteReqBody reqBody,
-            @NotBlank @Size(min = 2, max = 30) String username
+            @NotBlank @Size(min = 2, max = 30) String username,
+            @NotBlank @Size(min = 2, max = 30) String password
     ) {
-        // username 파라미터 = 요청자가 내민 "신분증"
+        // username + password = 요청자가 내민 "신분증"
         Member actor = memberService.findByUsername(username).get();
+        if (!actor.getPassword().equals(password)) throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
         Post post = postService.write(actor, reqBody.title, reqBody.content);
 
         return new RsData<>(
