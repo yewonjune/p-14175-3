@@ -72,3 +72,10 @@
      (`@RestControllerAdvice` 라서 반환값이 바로 JSON 이 됨)
 - 해결: 오류 메세지 형식 통일
 - 남은 문제: 매 요청마다 username/password 전송, 클라이언트에 username/password 저장
+
+## 12강 - 왜 굳이 ServiceException 을 만들었나
+- IllegalArgumentException, NoSuchElementException 같은 기존 예외는 "메세지"만 담는다.
+- 클라이언트는 메세지 문자열이 아니라 **resultCode** 로 분기해야 안정적이다. (메세지는 바뀔 수 있음)
+- ServiceException 은 resultCode 를 담을 수 있으므로
+  - 상태코드(401) + 세부코드(-1, -2) 를 서버가 의도한 대로 내려줄 수 있다.
+  - 핸들러 하나로 모든 비즈니스 실패를 같은 형식으로 응답한다.
