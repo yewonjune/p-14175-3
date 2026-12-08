@@ -1,7 +1,8 @@
 # p-14175-3
 
 [스프링부트, 인증, 인가 - 1부(API KEY)](https://www.slog.gg/p/14181) 1강 ~ 24강 실습 프로젝트입니다.
-글/댓글 REST API에 **"요청자가 누구인지"** 확인하는 인증을 단계적으로 붙이고, 최종적으로 **글 작성을 `apiKey` 파라미터로 인증**합니다.
+글/댓글 REST API에 **"요청자가 누구인지"** 확인하는 인증을 단계적으로 붙입니다.
+17강까지는 **글 작성을 `apiKey` 파라미터로 인증**하고, 24강까지는 **로그인으로 apiKey를 받아 `Authorization: Bearer` 헤더로 인증**합니다.
 
 ## 기술 스택
 
@@ -27,6 +28,16 @@
 ```sql
 select username, api_key from member;
 ```
+
+## 회원 API (18~20강)
+
+| 요청 | 성공 | 실패 |
+| --- | --- | --- |
+| `POST /api/v1/members` 회원가입<br>`{ username, password, nickname }` | 201 `201-1` `{name}님 환영합니다. 회원가입이 완료되었습니다.`<br>`data` = MemberDto | 409 `409-1` 이미 존재하는 아이디입니다.<br>400 `400-1` 입력값 검증 실패 |
+| `POST /api/v1/members/login` 로그인<br>`{ username, password }` | 200 `200-1` `{name}님 환영합니다.`<br>`data` = `{ item: MemberDto, apiKey }` | 401 `401-1` 존재하지 않는 아이디입니다.<br>401 `401-2` 비밀번호가 일치하지 않습니다. |
+
+- `MemberDto`는 `id`, `createDate`, `modifyDate`, `name`만 담습니다. username, password, apiKey는 넣지 않습니다(최소공개원칙).
+- apiKey는 비밀번호로 본인임을 증명한 **로그인 응답에서만** 받습니다. 회원가입 응답에는 없습니다.
 
 ## 로그인과 글 작성 (apiKey 인증)
 
@@ -87,6 +98,103 @@ Content-Type: application/json
 
 강의별 상세 정리는 [`docs/STUDY_NOTES.md`](docs/STUDY_NOTES.md)에 있습니다.
 
+## 18강 ~ 24강 정리
+
+17강까지의 남은 문제는 **"apiKey는 사람이 외울 수 없다"**였습니다. 18~24강은 이 문제를 로그인으로 풀고, 인증정보를 표준 자리(Authorization 헤더)로 옮깁니다.
+
+### 18강 · 회원가입
+
+- 로그인하려면 회원이 있어야 하므로 `POST /api/v1/members`부터 만듭니다.
+- **테스트를 먼저** 작성하고(실패), 구현해서 통과시킵니다.
+- 중복 아이디는 `ServiceException("409-1", ...)` → **409 Conflict**. 처리기를 새로 만들 필요 없이 11강의 ServiceException 처리기가 그대로 처리합니다.
+- `Optional.ifPresent(_ -> throw ...)`는 값이 **있으면** 예외, `orElseThrow`는 값이 **없으면** 예외입니다.
+
+### 19강 · 중복 체크를 서비스로 (리팩토링)
+
+- 중복 체크가 컨트롤러에만 있으면, `MemberService.join`을 직접 부르는 곳(초기 데이터, 다른 서비스, 테스트)은 체크를 건너뜁니다.
+- "아이디 중복 금지"는 HTTP와 상관없는 **업무 규칙**이므로 서비스에 둡니다.
+
+| 컨트롤러 | 서비스 |
+| --- | --- |
+| 요청 받기, 입력 형식 검증(`@NotBlank`, `@Size`), 응답 만들기 | 업무 규칙(비즈니스 로직) |
+
+- 서비스에서 던진 예외는 컨트롤러를 그대로 통과해 GlobalExceptionHandler가 응답으로 바꿉니다.
+- 리팩토링은 동작은 그대로 두고 구조만 바꾸므로, 18강의 컨트롤러 테스트는 고치지 않아도 통과합니다.
+
+### 20강 · 로그인
+
+```text
+사람: username/password만 기억
+  → POST /api/v1/members/login
+  → 서버가 apiKey를 돌려줌
+  → 앱이 apiKey를 저장해 두고 이후 요청에 사용
+```
+
+- username/password는 **로그인할 때 한 번만** 네트워크를 오갑니다.
+- 새로 만드는 것이 없으므로 201이 아니라 **200**, `@Transactional(readOnly = true)`입니다.
+- 비밀번호가 URL(브라우저 기록, 서버 로그)에 남지 않도록 GET이 아니라 **POST**로 body에 담습니다.
+
+### 21강 · Postman 컬렉션 변수
+
+- `{{baseURL}}`, `{{apiKey}}`처럼 컬렉션 전체가 쓰는 변수로, 한 곳만 바꾸면 모든 요청에 반영됩니다.
+- 회원 폴더(회원가입, 로그인)를 추가했습니다.
+- 이때는 로그인 응답의 apiKey를 **손으로** 복사해 변수에 붙여 넣어야 했습니다.
+
+### 22강 · 로그인하면 apiKey 변수 자동 갱신
+
+로그인 요청의 **Post Response Script**(응답 직후 실행되는 JavaScript)입니다.
+
+```js
+if (pm.response.code !== 200) return;              // 실패하면 기존 값 유지
+const apiKey = pm.response.json()?.data?.apiKey;   // data가 null이어도 오류 대신 undefined
+if (!apiKey) return;
+pm.collectionVariables.set("apiKey", apiKey);
+```
+
+- 이제 회원을 바꾸려면 **로그인 요청만 다시 보내면** 됩니다.
+
+### 23강 · 인증정보는 Authorization 헤더에
+
+```http
+POST /api/v1/posts
+Authorization: Bearer {apiKey}
+```
+
+- HTTP 헤더는 키-값 쌍(해시맵)이고, `Authorization`은 인증정보를 담는 **표준 자리**입니다.
+- URL은 기록과 로그에 남기 쉽습니다. **URL은 "무엇을", 헤더는 "누가"**를 담습니다.
+- **Bearer = 소지자**: 토큰을 가진 사람이 누구든 접근할 수 있으므로, 훔치면 그대로 쓸 수 있습니다.
+
+```java
+@RequestHeader(value = "Authorization", required = false) @NotBlank String authorization
+...
+if (!authorization.startsWith("Bearer ")) throw new ServiceException("401-2", ...);
+String apiKey = authorization.substring("Bearer ".length());
+```
+
+| 요청 | 결과 |
+| --- | --- |
+| 헤더 없음 (예전 방식 `?apiKey=` 포함) | 400 `400-1` |
+| `Bearer ` 없이 apiKey만 | 401 `401-2` |
+| `Bearer {없는 키}` | 401 `401-1` |
+
+### 24강 · Postman Authorization 탭
+
+- 모든 요청에서 `?apiKey={{apiKey}}`를 지웠습니다.
+- Headers 탭에 직접 쓰지 않고 **Authorization 탭 → Bearer Token → `{{apiKey}}`**를 씁니다. `Bearer `는 Postman이 붙여 줍니다.
+- **컬렉션에 한 번** 설정하고, 각 요청은 "Inherit auth from parent"로 상속합니다.
+- 회원가입과 로그인은 apiKey를 받기 전 요청이므로 **No Auth**입니다.
+
+### 18~24강 전체 흐름
+
+```text
+① [회원] 로그인 (user2 / 1234)
+     → 22강 스크립트가 컬렉션 변수 apiKey를 user2의 키로 갱신
+② [글] 작성
+     → 24강: Postman이 "Authorization: Bearer {apiKey}" 헤더를 자동으로 붙임
+     → 23강: 서버가 헤더에서 apiKey를 꺼내 user2를 찾음
+     → 작성자 "유저2"
+```
+
 ## 인증 방식의 변화
 
 ```text
@@ -107,5 +215,7 @@ user1 하드코딩 (5강)
 | 매 요청마다 username/password를 보내야 한다 | ✅ 해결 (15강 apiKey) |
 | 클라이언트에 username/password가 저장된다 | ✅ 해결 (15강 apiKey) |
 | apiKey는 외워서 쓰기 어렵다 | ✅ 해결 (20강 로그인) |
+| Postman에서 회원을 바꿀 때마다 apiKey를 손으로 복사해야 한다 | ✅ 해결 (22강 Post Response Script) |
 | apiKey가 URL에 남는다 | ✅ 해결 (23강 Authorization 헤더) |
 | 댓글 작성은 아직 user1로 고정되어 있다 | ❌ 미해결 |
+| 수정·삭제에 "본인만 가능" 같은 인가가 없다 | ❌ 미해결 |
