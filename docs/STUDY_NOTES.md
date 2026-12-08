@@ -186,3 +186,19 @@
   - Bearer 형식 아님 → `401-2`
   - 없는 apiKey → `401-1`
 - Postman 은 아직 `?apiKey=` 로 보내서 글 작성이 400 → 24강에서 Authorization 탭으로 변경
+
+## 24강 - Postman Authorization 탭에서 Bearer Token
+- 23강 이후 서버는 헤더만 보므로 Postman 의 `?apiKey={{apiKey}}` 를 모두 제거
+- Headers 탭에 직접 쓰지 않고 Authorization 탭 → Type: Bearer Token, Token: `{{apiKey}}`
+  - `Bearer ` 접두사를 Postman 이 붙여준다 (오타 위험 없음)
+  - 컬렉션에 한 번 설정 → 각 요청은 "Inherit auth from parent" 로 상속
+  - 회원가입/로그인은 No Auth (apiKey 를 받기 전 요청), "작성 - wrong apiKey" 만 일부러 틀린 키
+- 전체 흐름: 로그인(22강 스크립트가 apiKey 변수 갱신) → 요청(24강 Bearer 자동) → 서버가 헤더에서 apiKey 로 회원 확인(23강)
+
+## 18~24강 문제 해결 현황
+| 문제 | 상태 |
+| --- | --- |
+| apiKey 는 외워서 쓰기 어렵다 | 해결 (20강 로그인) |
+| Postman 에서 회원을 바꿀 때마다 apiKey 수동 복사 | 해결 (22강 Post Response Script) |
+| apiKey 가 URL 에 남는다 | 해결 (23강 Authorization 헤더) |
+| 댓글 작성 등 나머지 API 는 아직 인증/인가 없음 | 미해결 |
