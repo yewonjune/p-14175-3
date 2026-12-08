@@ -37,13 +37,18 @@ public class ApiV1PostControllerTest {
         return memberService.findByUsername(username).get().getApiKey();
     }
 
+    private String bearerOf(String username) {
+        return "Bearer " + apiKeyOf(username);
+    }
+
 
     @Test
     @DisplayName("글 작성")
     void t1() throws Exception {
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
+                        post("/api/v1/posts")
+                                .header("Authorization", bearerOf("user1"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -76,7 +81,8 @@ public class ApiV1PostControllerTest {
     void t7() throws Exception {
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
+                        post("/api/v1/posts")
+                                .header("Authorization", bearerOf("user1"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -103,7 +109,8 @@ public class ApiV1PostControllerTest {
     void t8() throws Exception {
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
+                        post("/api/v1/posts")
+                                .header("Authorization", bearerOf("user1"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -137,7 +144,8 @@ public class ApiV1PostControllerTest {
 
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
+                        post("/api/v1/posts")
+                                .header("Authorization", bearerOf("user1"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(wrongJsonBody)
                 )
@@ -275,7 +283,7 @@ public class ApiV1PostControllerTest {
     }
 
     @Test
-    @DisplayName("글 작성, without apiKey")
+    @DisplayName("글 작성, without Authorization header")
     void t_withoutApiKey() throws Exception {
         ResultActions resultActions = mvc
                 .perform(
@@ -295,17 +303,18 @@ public class ApiV1PostControllerTest {
                 .andExpect(handler().methodName("write"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.resultCode").value("400-1"))
-                .andExpect(jsonPath("$.msg").value("apiKey-NotBlank-must not be blank"));
+                .andExpect(jsonPath("$.msg").value("authorization-NotBlank-must not be blank"));
     }
 
     @Test
     @DisplayName("글 작성, 존재하지 않는 apiKey")
     void t_wrongApiKey() throws Exception {
-        String wrongApiKey = "wrong-api-key-wrong-api-key-wrong-api-key"; // 길이 검증(30~50)은 통과하는 가짜 키
+        String wrongApiKey = "wrong-api-key-wrong-api-key-wrong-api-key";
 
         ResultActions resultActions = mvc
                 .perform(
-                        post("/api/v1/posts?apiKey=" + wrongApiKey)
+                        post("/api/v1/posts")
+                                .header("Authorization", "Bearer " + wrongApiKey)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
@@ -325,11 +334,53 @@ public class ApiV1PostControllerTest {
     }
 
     @Test
+    @DisplayName("글 작성, Authorization 헤더가 Bearer 형식이 아님")
+    void t_notBearer() throws Exception {
+        mvc
+                .perform(
+                        post("/api/v1/posts")
+                                .header("Authorization", apiKeyOf("user1")) // "Bearer " 없이 apiKey 만
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "title": "제목",
+                                            "content": "내용"
+                                        }
+                                        """)
+                )
+                .andDo(print())
+                .andExpect(handler().methodName("write"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.resultCode").value("401-2"))
+                .andExpect(jsonPath("$.msg").value("Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다."));
+    }
+
+    @Test
+    @DisplayName("글 작성, ?apiKey= 쿼리 파라미터는 더 이상 인증정보로 쓰이지 않는다")
+    void t_queryApiKeyIgnored() throws Exception {
+        mvc
+                .perform(
+                        post("/api/v1/posts?apiKey=" + apiKeyOf("user1"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "title": "제목",
+                                            "content": "내용"
+                                        }
+                                        """)
+                )
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.resultCode").value("400-1"));
+    }
+
+    @Test
     @DisplayName("글 작성, apiKey 주인이 작성자가 된다")
     void t_authorIsApiKeyOwner() throws Exception {
         mvc
                 .perform(
-                        post("/api/v1/posts?apiKey=" + apiKeyOf("user2"))
+                        post("/api/v1/posts")
+                                .header("Authorization", bearerOf("user2"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {

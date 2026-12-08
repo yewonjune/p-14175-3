@@ -81,10 +81,15 @@ public class ApiV1PostController {
     @Operation(summary = "작성")
     public RsData<PostDto> write(
             @RequestBody @Valid PostWriteReqBody reqBody,
-            @NotBlank @Size(min = 30, max = 50) String apiKey
+            // 인증정보는 URL(?apiKey=) 대신 헤더에 담는다. 형식: "Authorization: Bearer {apiKey}"
+            // required = false : 헤더가 없으면 null 이 들어오고, @NotBlank 가 400-1 로 응답한다.
+            @RequestHeader(value = "Authorization", required = false) @NotBlank String authorization
     ) {
-        // 신분증 = apiKey. username/password 를 매번 보내지 않아도 된다.
-        // TODO: apiKey 는 사람이 외울 수 없으므로, 추후 로그인(username/password) 시 apiKey 를 발급받는 구조로 개선
+        if (!authorization.startsWith("Bearer "))
+            throw new ServiceException("401-2", "Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.");
+
+        String apiKey = authorization.substring("Bearer ".length());
+
         Member actor = memberService.findByApiKey(apiKey)
                 .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 apiKey 입니다."));
         Post post = postService.write(actor, reqBody.title, reqBody.content);
