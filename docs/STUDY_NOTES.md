@@ -145,3 +145,14 @@
   - 서비스: 업무 규칙
 - 서비스에서 던진 ServiceException 은 컨트롤러를 그대로 통과해 GlobalExceptionHandler 가 409 로 응답한다.
 - 리팩토링 = 동작은 그대로, 구조만 개선 → 18강 컨트롤러 테스트를 고치지 않아도 통과
+
+## 20강 - 로그인 기능
+- 17강 문제(apiKey 는 외울 수 없다) 해결
+  - 사람은 username/password 만 기억 → `POST /api/v1/members/login` → 서버가 apiKey 를 돌려줌
+  - 앱이 apiKey 를 저장해 두고 이후 요청에 사용 → username/password 는 로그인할 때 한 번만 오간다.
+- 응답: `200-1 {name}님 환영합니다.`, `data = { item: MemberDto, apiKey }`
+  - 아무것도 새로 만들지 않으므로 201 이 아니라 200, `@Transactional(readOnly = true)`
+  - MemberDto 는 범용 회원 정보라 apiKey 를 넣지 않는다. apiKey 는 비밀번호로 본인임을 증명한 로그인 응답에서만 준다.
+    (회원가입 응답에도 apiKey 는 없다 → apiKey 는 로그인할 때 받는다)
+- 실패: 없는 아이디 `401-1`, 틀린 비밀번호 `401-2` (HTTP 상태코드는 둘 다 401)
+- GET 이 아니라 POST: 비밀번호가 URL(브라우저 기록, 서버 로그)에 남지 않도록 body 에 담는다.
