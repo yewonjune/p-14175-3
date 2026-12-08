@@ -1,6 +1,7 @@
 package com.back.domain.member.member.service;
 
 import com.back.domain.member.member.entity.Member;
+import com.back.global.exception.ServiceException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @ActiveProfiles("test")
 @SpringBootTest
@@ -40,5 +42,14 @@ public class MemberServiceTest {
                 .collect(Collectors.toSet());
 
         assertThat(apiKeys).hasSize(usernames.size());
+    }
+
+    @Test
+    @DisplayName("이미 존재하는 username 으로 join 하면 409-1 ServiceException")
+    void t3() {
+        assertThatThrownBy(() -> memberService.join("user1", "1234", "유저1짝퉁"))
+                .isInstanceOf(ServiceException.class)
+                .extracting("resultCode")
+                .isEqualTo("409-1");
     }
 }
