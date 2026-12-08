@@ -75,7 +75,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts",
+              "raw": "{{baseURL}}/api/v1/posts?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -83,6 +83,12 @@
                 "api",
                 "v1",
                 "posts"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             }
           },
@@ -94,7 +100,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts/1",
+              "raw": "{{baseURL}}/api/v1/posts/1?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -103,6 +109,12 @@
                 "v1",
                 "posts",
                 "1"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             }
           },
@@ -216,7 +228,7 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts/1",
+              "raw": "{{baseURL}}/api/v1/posts/1?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -225,6 +237,12 @@
                 "v1",
                 "posts",
                 "1"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             },
             "body": {
@@ -245,7 +263,7 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts/2",
+              "raw": "{{baseURL}}/api/v1/posts/2?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -254,6 +272,12 @@
                 "v1",
                 "posts",
                 "2"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             }
           },
@@ -270,7 +294,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts/1/comments",
+              "raw": "{{baseURL}}/api/v1/posts/1/comments?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -280,6 +304,12 @@
                 "posts",
                 "1",
                 "comments"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             }
           },
@@ -291,7 +321,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts/1/comments/1",
+              "raw": "{{baseURL}}/api/v1/posts/1/comments/1?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -302,6 +332,12 @@
                 "1",
                 "comments",
                 "1"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             }
           },
@@ -313,7 +349,7 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts/1/comments",
+              "raw": "{{baseURL}}/api/v1/posts/1/comments?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -323,6 +359,12 @@
                 "posts",
                 "1",
                 "comments"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             },
             "body": {
@@ -343,7 +385,7 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts/1/comments/1",
+              "raw": "{{baseURL}}/api/v1/posts/1/comments/1?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -354,6 +396,12 @@
                 "1",
                 "comments",
                 "1"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             },
             "body": {
@@ -374,7 +422,7 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseURL}}/api/v1/posts/1/comments/2",
+              "raw": "{{baseURL}}/api/v1/posts/1/comments/2?apiKey={{apiKey}}",
               "host": [
                 "{{baseURL}}"
               ],
@@ -385,6 +433,12 @@
                 "1",
                 "comments",
                 "2"
+              ],
+              "query": [
+                {
+                  "key": "apiKey",
+                  "value": "{{apiKey}}"
+                }
               ]
             }
           },
