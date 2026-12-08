@@ -1,6 +1,6 @@
 # p-14175-3
 
-[스프링부트, 인증, 인가 - 1부(API KEY)](https://www.slog.gg/p/14181) 1강 ~ 17강 실습 프로젝트입니다.
+[스프링부트, 인증, 인가 - 1부(API KEY)](https://www.slog.gg/p/14181) 1강 ~ 24강 실습 프로젝트입니다.
 글/댓글 REST API에 **"요청자가 누구인지"** 확인하는 인증을 단계적으로 붙이고, 최종적으로 **글 작성을 `apiKey` 파라미터로 인증**합니다.
 
 ## 기술 스택
@@ -19,6 +19,7 @@
 - Swagger UI: `/swagger-ui/index.html`
 - H2 콘솔: `/h2-console`
 - Postman 컬렉션: [`postman/p-14175-3.postman_collection.json`](postman/p-14175-3.postman_collection.json)
+  - [회원] 로그인을 보내면 apiKey 변수가 자동으로 갱신되고, 나머지 요청에 `Authorization: Bearer {{apiKey}}`가 자동으로 붙습니다.
 
 샘플 회원은 `system`, `admin`, `user1`, `user2`, `user3`이고 비밀번호는 모두 `1234`입니다.
 각 회원의 apiKey는 H2 콘솔에서 다음 쿼리로 확인합니다.
@@ -55,7 +56,7 @@ Content-Type: application/json
 
 모든 응답은 `RsData` 형식(`resultCode`, `msg`, `data`)이고, HTTP 상태코드는 `resultCode`의 앞자리에서 정해집니다.
 
-## 강의별 요약 (1강 ~ 17강)
+## 강의별 요약 (1강 ~ 24강)
 
 | 태그 | 주제 | 핵심 |
 | --- | --- | --- |
@@ -76,6 +77,13 @@ Content-Type: application/json
 | 015 | apiKey로 글 작성 인증 | `?apiKey=`로 작성자 확인, 실패 시 `401-1`. 테스트와 Postman 반영 |
 | 016 | apiKey의 보안 | 탈취 가능성은 같지만, 다른 사이트에 재사용되지 않고 재발급 가능해서 피해가 작음 |
 | 017 | apiKey의 한계 | 사람이 외울 수 없음 → 로그인으로 apiKey를 발급받는 구조로 개선 예정 (TODO) |
+| 018 | 회원가입 | `POST /api/v1/members`, 중복 아이디 `409-1`, 응답은 MemberDto (apiKey 제외) |
+| 019 | 중복 체크를 서비스로 | 업무 규칙은 서비스에 → `join`을 누가 부르든 중복 체크 적용 |
+| 020 | 로그인 | `POST /api/v1/members/login` → `item` + `apiKey` 반환 (200), 실패 `401-1`/`401-2` |
+| 021 | Postman 컬렉션 변수 | 회원 폴더 추가, 모든 요청에 `{{apiKey}}` |
+| 022 | Postman 자동 갱신 | 로그인 Post Response Script로 apiKey 변수 자동 저장 |
+| 023 | Authorization 헤더 | `?apiKey=` 대신 `Authorization: Bearer {apiKey}`, `@RequestHeader` |
+| 024 | Postman Bearer Token | 컬렉션 Authorization 탭에 Bearer `{{apiKey}}`, 요청은 상속 |
 
 강의별 상세 정리는 [`docs/STUDY_NOTES.md`](docs/STUDY_NOTES.md)에 있습니다.
 
@@ -86,7 +94,8 @@ user1 하드코딩 (5강)
   → ?username=          사칭 가능 (9강)
   → ?username=&password= 사칭 차단, 하지만 매 요청마다 비밀번호 전송 (10~11강)
   → ?apiKey=            비밀번호 대신 서비스 전용 랜덤 키 (15강)
-  → 로그인으로 apiKey 발급 (다음 단계)
+  → 로그인으로 apiKey 발급 (20강)
+  → Authorization: Bearer {apiKey} 헤더 (23강)
 ```
 
 ## 문제 해결 현황
@@ -97,5 +106,6 @@ user1 하드코딩 (5강)
 | 오류 응답이 통일되지 않는다 | ✅ 해결 (11강 ServiceException) |
 | 매 요청마다 username/password를 보내야 한다 | ✅ 해결 (15강 apiKey) |
 | 클라이언트에 username/password가 저장된다 | ✅ 해결 (15강 apiKey) |
-| apiKey는 외워서 쓰기 어렵다 | ❌ 미해결 → 로그인 기능으로 해결 예정 |
+| apiKey는 외워서 쓰기 어렵다 | ✅ 해결 (20강 로그인) |
+| apiKey가 URL에 남는다 | ✅ 해결 (23강 Authorization 헤더) |
 | 댓글 작성은 아직 user1로 고정되어 있다 | ❌ 미해결 |
