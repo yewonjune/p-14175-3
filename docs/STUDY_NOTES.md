@@ -172,3 +172,17 @@
   - `pm.response.json()?.data?.apiKey` : data 가 null 이어도 오류 대신 undefined
   - `pm.collectionVariables.set("apiKey", apiKey)` 로 컬렉션 변수 갱신
 - 이제 다른 회원으로 바꾸려면 로그인 요청만 다시 보내면 된다.
+
+## 23강 - 인증정보는 Authorization 헤더에
+- HTTP 헤더 = 키-값 쌍(해시맵). 이름은 대소문자 구분 안 함. 예: `Content-Type`, `Authorization`
+- `?apiKey=`(URL) 대신 `Authorization: Bearer {apiKey}` 헤더
+  - URL 은 브라우저 기록/서버 로그/공유 링크에 남는다 → 신분증을 URL 에 두지 않는다.
+  - URL 은 "무엇을", 헤더는 "누가". Authorization 은 HTTP 표준 자리
+- Bearer = "소지자" → 토큰을 가진 사람이 누구든 접근 가능 (훔치면 그대로 쓸 수 있다)
+- 스프링: `@RequestHeader(value = "Authorization", required = false) @NotBlank String authorization`
+  - `"Bearer "` 를 떼어낸 나머지(`substring("Bearer ".length())`)가 apiKey
+- 응답
+  - 헤더 없음 → `400-1 authorization-NotBlank-must not be blank` (예전 방식 `?apiKey=` 도 헤더가 없으니 400-1)
+  - Bearer 형식 아님 → `401-2`
+  - 없는 apiKey → `401-1`
+- Postman 은 아직 `?apiKey=` 로 보내서 글 작성이 400 → 24강에서 Authorization 탭으로 변경
