@@ -127,3 +127,13 @@
 | 매 요청마다 username/password 를 포함해야 한다 | 해결 (15강 apiKey) |
 | 클라이언트에 username/password 가 저장된다 | 해결 (15강 apiKey) |
 | apiKey 는 외워서 쓰기 어렵다 | 미해결 → 로그인 기능으로 해결 예정 |
+
+## 18강 - 로그인 전에 회원가입부터
+- 17강의 남은 문제: apiKey 는 외울 수 없다 → 로그인(username/password)하면 apiKey 를 돌려주자 (20강)
+- 로그인하려면 회원이 있어야 하므로 `POST /api/v1/members` 회원가입부터 만든다.
+- 테스트를 먼저 작성하고(실패), 그 다음 구현해서 통과시킨다.
+- 중복 username → `ServiceException("409-1", "이미 존재하는 아이디입니다.")` → 409 Conflict
+  - `ifPresent(_ -> throw)` : 값이 "있으면" 예외 (orElseThrow 는 "없으면" 예외)
+  - ServiceException 처리기 하나로 409 도 처리된다 (12강에서 말한 장점)
+- 응답은 `MemberDto(id, createDate, modifyDate, name)` → username/password/apiKey 는 노출하지 않는다.
+- 남은 문제: 중복 체크가 컨트롤러에 있어서 서비스의 join 을 직접 호출하면 체크를 건너뛴다 (19강)
