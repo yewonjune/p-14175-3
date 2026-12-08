@@ -137,3 +137,11 @@
   - ServiceException 처리기 하나로 409 도 처리된다 (12강에서 말한 장점)
 - 응답은 `MemberDto(id, createDate, modifyDate, name)` → username/password/apiKey 는 노출하지 않는다.
 - 남은 문제: 중복 체크가 컨트롤러에 있어서 서비스의 join 을 직접 호출하면 체크를 건너뛴다 (19강)
+
+## 19강 - 중복 체크를 컨트롤러에서 서비스로 (리팩토링)
+- 18강 구조의 문제: 중복 체크가 컨트롤러에만 있으면 서비스의 join 을 직접 부르는 곳(BaseInitData, 다른 서비스, 테스트)은 체크를 건너뛴다.
+- "아이디 중복 금지"는 HTTP 와 무관한 업무 규칙 → 서비스(`MemberService.join`)에 둔다.
+  - 컨트롤러: 요청 받기, 입력 형식 검증(@NotBlank, @Size), 응답 만들기
+  - 서비스: 업무 규칙
+- 서비스에서 던진 ServiceException 은 컨트롤러를 그대로 통과해 GlobalExceptionHandler 가 409 로 응답한다.
+- 리팩토링 = 동작은 그대로, 구조만 개선 → 18강 컨트롤러 테스트를 고치지 않아도 통과
