@@ -164,3 +164,11 @@
   - 지금 apiKey 를 확인하는 건 글 작성뿐. 나머지 API 는 모르는 쿼리 파라미터를 무시하므로 오류 없음
 - 사용법: 로그인 → 응답의 data.apiKey 복사 → 컬렉션 Variables 의 apiKey 에 붙여넣고 저장 → 요청
 - 남은 불편: 다른 회원으로 바꿀 때마다 수동으로 복사/붙여넣기 해야 한다 (22강에서 자동화)
+
+## 22강 - 로그인하면 Postman apiKey 변수 자동 갱신
+- Post Response Script: 응답을 받은 직후 실행되는 JavaScript (요청의 Scripts 탭 → Post-response)
+- 로그인 요청에 스크립트 추가
+  - `pm.response.code !== 200` 이면 바로 return → 로그인 실패 시 기존 apiKey 를 덮어쓰지 않는다.
+  - `pm.response.json()?.data?.apiKey` : data 가 null 이어도 오류 대신 undefined
+  - `pm.collectionVariables.set("apiKey", apiKey)` 로 컬렉션 변수 갱신
+- 이제 다른 회원으로 바꾸려면 로그인 요청만 다시 보내면 된다.
