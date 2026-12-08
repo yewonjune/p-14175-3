@@ -27,10 +27,20 @@
 select username, api_key from member;
 ```
 
-## 글 작성 (apiKey 인증)
+## 로그인과 글 작성 (apiKey 인증)
 
 ```http
-POST /api/v1/posts?apiKey={회원의 apiKey}
+POST /api/v1/members/login
+Content-Type: application/json
+
+{ "username": "user1", "password": "1234" }
+```
+
+응답의 `data.apiKey`를 저장해 두고, 글 작성 요청의 `Authorization` 헤더에 담아 보냅니다.
+
+```http
+POST /api/v1/posts
+Authorization: Bearer {apiKey}
 Content-Type: application/json
 
 { "title": "제목입니다.", "content": "내용입니다." }
@@ -39,7 +49,8 @@ Content-Type: application/json
 | 상황 | HTTP | resultCode | msg |
 | --- | --- | --- | --- |
 | 성공 | 201 | `201-1` | `N번 글이 작성되었습니다.` (작성자 = apiKey 주인) |
-| apiKey 없음 | 400 | `400-1` | `apiKey-NotBlank-must not be blank` |
+| Authorization 헤더 없음 | 400 | `400-1` | `authorization-NotBlank-must not be blank` |
+| Bearer 형식이 아님 | 401 | `401-2` | `Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.` |
 | 존재하지 않는 apiKey | 401 | `401-1` | `존재하지 않는 apiKey 입니다.` |
 
 모든 응답은 `RsData` 형식(`resultCode`, `msg`, `data`)이고, HTTP 상태코드는 `resultCode`의 앞자리에서 정해집니다.
