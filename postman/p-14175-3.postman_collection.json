@@ -62,7 +62,32 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 로그인 성공(200)일 때만 응답의 data.apiKey 를 컬렉션 변수 apiKey 에 저장한다.",
+                  "if (pm.response.code !== 200) {",
+                  "  console.log(`로그인 실패 (${pm.response.code}) : apiKey 를 바꾸지 않습니다.`);",
+                  "  return;",
+                  "}",
+                  "",
+                  "const apiKey = pm.response.json()?.data?.apiKey;",
+                  "",
+                  "if (!apiKey) {",
+                  "  console.warn(\"응답에 data.apiKey 가 없습니다.\");",
+                  "  return;",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set(\"apiKey\", apiKey);",
+                  "console.log(`apiKey 갱신 : ${apiKey}`);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
