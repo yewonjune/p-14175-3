@@ -132,6 +132,8 @@ public class ApiV1MemberControllerTest {
                             Cookie apiKeyCookie = result.getResponse().getCookie("apiKey");
                             assertThat(apiKeyCookie).isNotNull();
                             assertThat(apiKeyCookie.getValue()).isEqualTo(member.getApiKey());
+                            assertThat(apiKeyCookie.getPath()).isEqualTo("/"); // 모든 주소의 요청에 따라간다
+                            assertThat(apiKeyCookie.isHttpOnly()).isTrue();     // 자바스크립트로 못 읽는다 (XSS 방어)
                         }
                 );
     }
