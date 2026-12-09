@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
+
 // Rq = Request 의 줄임말. 여러 컨트롤러에서 똑같이 반복되는 "요청 관련 일"을 모아둔 도우미
 // @RequestScope 없이 앱 전체에 1개만 있어도 된다.
 // - req 는 스프링이 넣어준 대리 객체라서, 쓸 때마다 "지금 처리 중인 요청"으로 연결된다.
@@ -24,13 +26,29 @@ public class Rq {
     public Member getActor() {
         String headerAuthorization = req.getHeader("Authorization");
 
-        if (headerAuthorization == null || headerAuthorization.isBlank())
+        String apiKey;
+
+        if (headerAuthorization != null && !headerAuthorization.isBlank()) {
+            // 1순위: Authorization 헤더 (앱에서 주로 사용)
+            if (!headerAuthorization.startsWith("Bearer "))
+                throw new ServiceException("401-2", "Authorization 헤더가 Bearer 형식이 아닙니다.");
+
+            apiKey = headerAuthorization.substring("Bearer ".length()).trim();
+        } else {
+            // 2순위: apiKey 쿠키 (웹에서 주로 사용, 브라우저가 자동으로 붙여 준다)
+            // 쿠키가 하나도 없으면 getCookies() 는 빈 배열이 아니라 null 을 준다 → null 체크 필요
+            apiKey = req.getCookies() == null ?
+                    "" :
+                    Arrays.stream(req.getCookies())
+                            .filter(cookie -> "apiKey".equals(cookie.getName()))
+                            .map(Cookie::getValue)
+                            .findFirst()
+                            .orElse("");
+        }
+
+        // 헤더에도 쿠키에도 열쇠가 없음
+        if (apiKey.isBlank())
             throw new ServiceException("401-1", "로그인 후 이용해주세요.");
-
-        if (!headerAuthorization.startsWith("Bearer "))
-            throw new ServiceException("401-2", "Authorization 헤더가 Bearer 형식이 아닙니다.");
-
-        String apiKey = headerAuthorization.substring("Bearer ".length()).trim();
 
         return memberService
                 .findByApiKey(apiKey)
