@@ -386,3 +386,23 @@
   6. 해커는 1, 7, 9번 회원인 척(사칭) 글 쓰기/수정/삭제 가능
 - 왜 중요: 피해자는 글을 "보기만" 했다. 아무것도 누르지 않아도 털린다.
 - 해결 방향: 자바스크립트가 아예 열쇠를 꺼낼 수 없는 곳에 보관 → HttpOnly 쿠키 (44~46강)
+
+## 44강 - 쿠키는 요청할 때 자동으로 따라간다
+- 핵심: 쿠키에 넣어 둔 값은 브라우저가 요청할 때마다 알아서 `Cookie` 헤더에 붙여 보낸다. (코드 변경 없음)
+- 로컬 스토리지는 매번 꺼내서 직접 붙여야 한다.
+  ```js
+  // 쿠키: 알아서 붙음 (프론트/백 주소가 다르면 credentials: "include" 필요)
+  await fetch("http://localhost:8080/api/v1/posts/1", { credentials: "include" });
+
+  // 로컬 스토리지: 직접 꺼내서 붙여야 함
+  const apiKey = localStorage.getItem("apiKey");
+  await fetch("http://localhost:8080/api/v1/posts/1", {
+      headers: { Authorization: `Bearer ${apiKey}` }
+  });
+  ```
+- 쿠키 vs 로컬 스토리지
+  - 서버가 만들 수 있나: 쿠키 O (`Set-Cookie` 응답 헤더) / 로컬 스토리지 X
+  - 요청에 자동으로 붙나: 쿠키 O / 로컬 스토리지 X
+  - 자바스크립트로 읽을 수 있나: 쿠키 O (단, HttpOnly 쿠키는 X) / 로컬 스토리지 O
+  - 크기: 쿠키 4KB / 로컬 스토리지 5~10MB
+  - 만료: 쿠키는 기간 설정 가능 / 로컬 스토리지는 지울 때까지
