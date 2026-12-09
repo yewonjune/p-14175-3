@@ -61,10 +61,24 @@ public class ApiV1PostCommentController {
     @Operation(summary = "삭제")
     public RsData<Void> delete(
             @PathVariable int postId,
-            @PathVariable int id
+            @PathVariable int id,
+            @RequestHeader("Authorization") @NotBlank String authorization
     ) {
+        // 인증: 너 누구야?
+        if (!authorization.startsWith("Bearer "))
+            throw new ServiceException("401-2", "Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.");
+
+        String apiKey = authorization.substring("Bearer ".length());
+
+        Member actor = memberService.findByApiKey(apiKey)
+                .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 apiKey 입니다."));
+
         Post post = postService.findById(postId).get();
         PostComment postComment = post.findCommentById(id).get();
+
+        // 인가(권한체크): 본인 댓글만 삭제 가능
+        if (!actor.equals(postComment.getAuthor()))
+            throw new ServiceException("403-1", "댓글 삭제 권한이 없습니다.");
 
         postService.deleteComment(post, postComment);
 
@@ -88,10 +102,24 @@ public class ApiV1PostCommentController {
     public RsData<Void> modify(
             @PathVariable int postId,
             @PathVariable int id,
-            @RequestBody @Valid PostCommentModifyReqBody reqBody
+            @RequestBody @Valid PostCommentModifyReqBody reqBody,
+            @RequestHeader("Authorization") @NotBlank String authorization
     ) {
+        // 인증: 너 누구야?
+        if (!authorization.startsWith("Bearer "))
+            throw new ServiceException("401-2", "Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.");
+
+        String apiKey = authorization.substring("Bearer ".length());
+
+        Member actor = memberService.findByApiKey(apiKey)
+                .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 apiKey 입니다."));
+
         Post post = postService.findById(postId).get();
         PostComment postComment = post.findCommentById(id).get();
+
+        // 인가(권한체크): 본인 댓글만 수정 가능
+        if (!actor.equals(postComment.getAuthor()))
+            throw new ServiceException("403-1", "댓글 수정 권한이 없습니다.");
 
         postService.modifyComment(postComment, reqBody.content);
 
