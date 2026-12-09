@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.Optional;
 
 // Rq = Request 의 줄임말. 여러 컨트롤러에서 똑같이 반복되는 "요청 관련 일"을 모아둔 도우미
 // @RequestScope 없이 앱 전체에 1개만 있어도 된다.
@@ -36,14 +37,13 @@ public class Rq {
             apiKey = headerAuthorization.substring("Bearer ".length()).trim();
         } else {
             // 2순위: apiKey 쿠키 (웹에서 주로 사용, 브라우저가 자동으로 붙여 준다)
-            // 쿠키가 하나도 없으면 getCookies() 는 빈 배열이 아니라 null 을 준다 → null 체크 필요
-            apiKey = req.getCookies() == null ?
-                    "" :
-                    Arrays.stream(req.getCookies())
-                            .filter(cookie -> "apiKey".equals(cookie.getName()))
-                            .map(Cookie::getValue)
-                            .findFirst()
-                            .orElse("");
+            // 쿠키가 하나도 없으면 getCookies() 는 null → Optional 로 "null 이면 빈 배열" 로 바꿔서 처리
+            apiKey = Arrays.stream(Optional.ofNullable(req.getCookies()).orElse(new Cookie[0]))
+                    .filter(cookie -> "apiKey".equals(cookie.getName()))
+                    .map(Cookie::getValue)
+                    .filter(value -> value != null && !value.isBlank())
+                    .findFirst()
+                    .orElse("");
         }
 
         // 헤더에도 쿠키에도 열쇠가 없음
