@@ -7,6 +7,8 @@ import com.back.global.exception.ServiceException;
 import com.back.global.rq.Rq;
 import com.back.global.rsData.RsData;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -60,12 +62,18 @@ public class ApiV1MemberController {
     @PostMapping("/login")
     @Transactional(readOnly = true)
     @Operation(summary = "로그인")
-    public RsData<MemberLoginResBody> login(@RequestBody @Valid MemberLoginReqBody reqBody) {
+    public RsData<MemberLoginResBody> login(
+            @RequestBody @Valid MemberLoginReqBody reqBody,
+            HttpServletResponse response // 보낼 편지(응답). 여기에 쿠키를 실어 보낸다.
+    ) {
         Member member = memberService.findByUsername(reqBody.username())
                 .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 아이디입니다."));
 
         if (!member.getPassword().equals(reqBody.password()))
             throw new ServiceException("401-2", "비밀번호가 일치하지 않습니다.");
+
+        // 응답 헤더에 "Set-Cookie: apiKey=..." 가 붙는다 → 브라우저가 쿠키로 저장
+        response.addCookie(new Cookie("apiKey", member.getApiKey()));
 
         // 사람은 username/password 만 기억하고, 앱은 여기서 받은 apiKey 를 저장해서 이후 요청에 쓴다.
         return new RsData<>(
