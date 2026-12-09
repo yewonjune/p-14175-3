@@ -4,6 +4,7 @@ import com.back.domain.member.member.dto.MemberDto;
 import com.back.domain.member.member.entity.Member;
 import com.back.domain.member.member.service.MemberService;
 import com.back.global.exception.ServiceException;
+import com.back.global.rq.Rq;
 import com.back.global.rsData.RsData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,10 +13,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/members")
@@ -23,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "ApiV1MemberController", description = "API 회원 컨트롤러")
 public class ApiV1MemberController {
     private final MemberService memberService;
+    private final Rq rq;
 
     public record MemberJoinReqBody(
             @NotBlank @Size(min = 2, max = 30) String username,
@@ -73,6 +72,20 @@ public class ApiV1MemberController {
                 "200-1",
                 "%s님 환영합니다.".formatted(member.getName()),
                 new MemberLoginResBody(new MemberDto(member), member.getApiKey())
+        );
+    }
+
+    // 열쇠(apiKey)만 있으면 "내가 누구인지" 알 수 있다 → 앱이 화면에 내 이름을 띄울 때 쓴다.
+    @GetMapping("/me")
+    @Transactional(readOnly = true)
+    @Operation(summary = "내 정보")
+    public RsData<MemberDto> me() {
+        Member actor = rq.getActor();
+
+        return new RsData<>(
+                "200-1",
+                "%s님의 정보입니다.".formatted(actor.getName()),
+                new MemberDto(actor)
         );
     }
 }
