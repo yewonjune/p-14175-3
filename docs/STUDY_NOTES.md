@@ -202,3 +202,12 @@
 | Postman 에서 회원을 바꿀 때마다 apiKey 수동 복사 | 해결 (22강 Post Response Script) |
 | apiKey 가 URL 에 남는다 | 해결 (23강 Authorization 헤더) |
 | 댓글 작성 등 나머지 API 는 아직 인증/인가 없음 | 미해결 |
+
+## 25강 - Authorization 헤더가 아예 없을 때
+- `@RequestHeader("Authorization")` 는 기본이 `required = true`
+  - 헤더가 없으면 컨트롤러 메서드에 들어가기도 전에 스프링이 `MissingRequestHeaderException` 을 던진다.
+  - 핸들러가 없으면 스프링 기본 에러 응답이 나가서 RsData 형식이 깨진다.
+- GlobalExceptionHandler 에 `MissingRequestHeaderException` 핸들러 추가
+  - 다른 검증 오류와 같은 `필드-코드-메세지` 형식: `Authorization-NotBlank-Required request header 'Authorization' ...`
+  - 응답코드 `400-1`
+- 23강의 `required = false` + `@NotBlank` 방식과 비교: 그때는 null 로 들어와서 @NotBlank 가 잡았다. 이제는 "헤더 없음"은 예외 핸들러, "헤더는 있는데 빈 값"은 @NotBlank 가 잡는다.
