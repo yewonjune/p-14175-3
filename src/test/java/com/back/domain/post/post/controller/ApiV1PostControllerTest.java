@@ -303,7 +303,7 @@ public class ApiV1PostControllerTest {
                 .andExpect(handler().methodName("write"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.resultCode").value("400-1"))
-                .andExpect(jsonPath("$.msg").value("authorization-NotBlank-must not be blank"));
+                .andExpect(jsonPath("$.msg").value("Authorization-NotBlank-Required request header 'Authorization' for method parameter type String is not present"));
     }
 
     @Test

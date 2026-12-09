@@ -82,8 +82,9 @@ public class ApiV1PostController {
     public RsData<PostDto> write(
             @RequestBody @Valid PostWriteReqBody reqBody,
             // 인증정보는 URL(?apiKey=) 대신 헤더에 담는다. 형식: "Authorization: Bearer {apiKey}"
-            // required = false : 헤더가 없으면 null 이 들어오고, @NotBlank 가 400-1 로 응답한다.
-            @RequestHeader(value = "Authorization", required = false) @NotBlank String authorization
+            // 헤더가 아예 없으면 MissingRequestHeaderException → GlobalExceptionHandler 가 400-1 로 응답한다.
+            // 헤더는 있는데 값이 비어 있으면 @NotBlank 가 400-1 로 응답한다.
+            @RequestHeader("Authorization") @NotBlank String authorization
     ) {
         if (!authorization.startsWith("Bearer "))
             throw new ServiceException("401-2", "Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.");
