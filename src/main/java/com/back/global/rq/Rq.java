@@ -6,16 +6,16 @@ import com.back.global.exception.ServiceException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.annotation.RequestScope;
 
 // Rq = Request 의 줄임말. 여러 컨트롤러에서 똑같이 반복되는 "요청 관련 일"을 모아둔 도우미
-// @RequestScope : 요청 1개가 들어올 때마다 새 Rq 가 만들어지고, 응답이 나가면 버려진다.
+// @RequestScope 없이 앱 전체에 1개만 있어도 된다.
+// - req 는 스프링이 넣어준 대리 객체라서, 쓸 때마다 "지금 처리 중인 요청"으로 연결된다.
+// - Rq 는 요청별 값을 필드에 저장하지 않고 읽기만 한다 → 요청끼리 섞일 일이 없다.
 @Component
-@RequestScope
 @RequiredArgsConstructor
 public class Rq {
     private final MemberService memberService;
-    private final HttpServletRequest req; // 지금 들어온 요청 (헤더를 여기서 꺼낸다)
+    private final HttpServletRequest req; // 대리 객체: 쓸 때마다 지금 요청으로 연결된다
 
     // 지금 요청을 보낸 회원(actor). 컨트롤러 5곳에 복사돼 있던 열쇠 확인 코드를 여기로 모았다.
     public Member getActor() {
