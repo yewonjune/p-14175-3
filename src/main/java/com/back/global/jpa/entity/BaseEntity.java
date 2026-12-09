@@ -28,16 +28,18 @@ public abstract class BaseEntity {
     @LastModifiedDate
     private LocalDateTime modifyDate;
 
+    // post.getAuthor() 는 LAZY 라서 진짜 Member 가 아니라 Member 를 흉내 내는 대리 객체(프록시)일 수 있다.
+    // - getClass() 가 다르다 → instanceof 로 비교
+    // - 대리 객체의 id 필드는 비어 있다 → 필드가 아니라 getId() 로 꺼낸다
     @Override
     public boolean equals(Object o) {
         if (o == this) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        BaseEntity that = (BaseEntity) o;
-        return id == that.id;
+        if (!(o instanceof BaseEntity that)) return false;
+        return getId() == that.getId();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(id);
+        return Objects.hashCode(getId());
     }
 }
