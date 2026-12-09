@@ -39,8 +39,10 @@ public class Rq {
 
     // 응답에 쿠키를 싣는다 → 응답 헤더 "Set-Cookie: name=value"
     public void setCookie(String name, String value) {
-        resp.addCookie(
-                new Cookie(name, value)
-        );
+        Cookie cookie = new Cookie(name, value);
+        cookie.setPath("/");      // 모든 주소(/api/v1/posts 등)의 요청에 따라가도록. 없으면 쿠키를 만든 주소 아래로만 간다.
+        cookie.setHttpOnly(true); // 자바스크립트(document.cookie)로 못 읽게 → XSS 로 열쇠를 훔칠 수 없다
+
+        resp.addCookie(cookie);
     }
 }
