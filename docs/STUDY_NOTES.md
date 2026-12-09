@@ -211,3 +211,13 @@
   - 다른 검증 오류와 같은 `필드-코드-메세지` 형식: `Authorization-NotBlank-Required request header 'Authorization' ...`
   - 응답코드 `400-1`
 - 23강의 `required = false` + `@NotBlank` 방식과 비교: 그때는 null 로 들어와서 @NotBlank 가 잡았다. 이제는 "헤더 없음"은 예외 핸들러, "헤더는 있는데 빈 값"은 @NotBlank 가 잡는다.
+
+## 26강 - Postman 인증정보 상속
+- 요청 → 폴더 → 컬렉션 순서로 상속 ("Inherit auth from parent")
+  - 요청에 개별 설정이 있으면 그게 최우선, 없으면 폴더, 폴더도 없으면 컬렉션
+- 이 프로젝트의 설정 (24강에서 이미 이 구조로 만들어 둠)
+  - 컬렉션: Bearer Token `{{apiKey}}` → 모든 요청의 기본값
+  - 회원/글/댓글 폴더: 상속
+  - 회원가입, 로그인: No Auth (apiKey 를 받기 전 요청)
+  - 글 "작성 - wrong apiKey": 요청 수준에서 일부러 틀린 Bearer Token
+- 장점: 인증 방식이나 토큰 변수가 바뀌어도 컬렉션 한 곳만 고치면 된다.
