@@ -453,3 +453,15 @@
   - HttpOnly 가 아니다 → 자바스크립트로 읽을 수 있다
   - 경로(path) 지정이 없다 → 로그인 주소(/api/v1/members) 아래로만 쿠키가 따라간다
   - 서버가 아직 쿠키에서 열쇠를 읽지 않는다
+
+## 49강 - 쿠키에 path=/, HttpOnly 설정
+- 핵심: 열쇠 쿠키를 만들 때 `Path=/` 와 `HttpOnly` 를 붙였다.
+  - 응답 헤더: `Set-Cookie: apiKey=...; Path=/; HttpOnly`
+- 왜
+  - Path=/ : 없으면 쿠키를 만든 주소(/api/v1/members) 아래로만 따라간다 → 글 쓰기(/api/v1/posts) 요청에는 안 붙는다.
+  - HttpOnly : 자바스크립트로 못 읽게 해서 XSS 로 열쇠를 훔쳐가지 못하게 한다.
+- 순서: 테스트에 path, HttpOnly 확인 추가(실패 확인) → Rq.setCookie 에 설정 추가 → 통과
+- 브라우저에서 확인
+  - 로그인 후 `document.cookie` → `""` (자바스크립트는 열쇠를 못 본다)
+  - 그런데 `/api/v1/posts/1` 요청에는 `Cookie: apiKey=...` 가 붙어 있다 (자동 전송은 됨)
+- 개발자 도구: Network 탭 → 로그인 요청 → 응답 헤더 Set-Cookie / Cookies 탭에서 HttpOnly 체크 확인
