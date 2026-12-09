@@ -3,7 +3,9 @@ package com.back.global.rq;
 import com.back.domain.member.member.entity.Member;
 import com.back.domain.member.member.service.MemberService;
 import com.back.global.exception.ServiceException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Component;
 public class Rq {
     private final MemberService memberService;
     private final HttpServletRequest req; // 대리 객체: 쓸 때마다 지금 요청으로 연결된다
+    private final HttpServletResponse resp; // 대리 객체: 쓸 때마다 지금 응답으로 연결된다
 
     // 지금 요청을 보낸 회원(actor). 컨트롤러 5곳에 복사돼 있던 열쇠 확인 코드를 여기로 모았다.
     public Member getActor() {
@@ -32,5 +35,12 @@ public class Rq {
         return memberService
                 .findByApiKey(apiKey)
                 .orElseThrow(() -> new ServiceException("401-3", "API 키가 유효하지 않습니다."));
+    }
+
+    // 응답에 쿠키를 싣는다 → 응답 헤더 "Set-Cookie: name=value"
+    public void setCookie(String name, String value) {
+        resp.addCookie(
+                new Cookie(name, value)
+        );
     }
 }
