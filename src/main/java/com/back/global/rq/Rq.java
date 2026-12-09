@@ -25,11 +25,11 @@ public class Rq {
 
     // 지금 요청을 보낸 회원(actor). 컨트롤러 5곳에 복사돼 있던 열쇠 확인 코드를 여기로 모았다.
     public Member getActor() {
-        String headerAuthorization = req.getHeader("Authorization");
-
         String apiKey;
 
-        if (headerAuthorization != null && !headerAuthorization.isBlank()) {
+        String headerAuthorization = getHeader("Authorization", "");
+
+        if (!headerAuthorization.isBlank()) {
             // 1순위: Authorization 헤더 (앱에서 주로 사용)
             if (!headerAuthorization.startsWith("Bearer "))
                 throw new ServiceException("401-2", "Authorization 헤더가 Bearer 형식이 아닙니다.");
@@ -47,6 +47,14 @@ public class Rq {
         return memberService
                 .findByApiKey(apiKey)
                 .orElseThrow(() -> new ServiceException("401-3", "API 키가 유효하지 않습니다."));
+    }
+
+    // 요청 헤더 name 의 값. 없거나 비어 있으면 defaultValue → 호출하는 쪽에서 null 걱정을 안 해도 된다
+    private String getHeader(String name, String defaultValue) {
+        return Optional
+                .ofNullable(req.getHeader(name))
+                .filter(headerValue -> !headerValue.isBlank())
+                .orElse(defaultValue);
     }
 
     // 요청에 붙어 온 쿠키 중 name 인 것의 값. 없거나 비어 있으면 defaultValue
