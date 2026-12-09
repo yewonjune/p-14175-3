@@ -118,9 +118,23 @@ public class ApiV1PostController {
     @Operation(summary = "수정")
     public RsData<Void> modify(
             @PathVariable int id,
-            @RequestBody @Valid PostModifyReqBody reqBody
+            @RequestBody @Valid PostModifyReqBody reqBody,
+            @RequestHeader("Authorization") @NotBlank String authorization
     ) {
+        // 인증: 너 누구야?
+        if (!authorization.startsWith("Bearer "))
+            throw new ServiceException("401-2", "Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.");
+
+        String apiKey = authorization.substring("Bearer ".length());
+
+        Member actor = memberService.findByApiKey(apiKey)
+                .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 apiKey 입니다."));
+
         Post post = postService.findById(id).get();
+
+        // 인가(권한체크): 너 이거 해도 돼? → 본인 글만 수정 가능
+        if (!actor.equals(post.getAuthor()))
+            throw new ServiceException("403-1", "글 수정 권한이 없습니다.");
 
         postService.modify(post, reqBody.title, reqBody.content);
 
