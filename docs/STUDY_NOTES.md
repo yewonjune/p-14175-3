@@ -406,3 +406,18 @@
   - 자바스크립트로 읽을 수 있나: 쿠키 O (단, HttpOnly 쿠키는 X) / 로컬 스토리지 O
   - 크기: 쿠키 4KB / 로컬 스토리지 5~10MB
   - 만료: 쿠키는 기간 설정 가능 / 로컬 스토리지는 지울 때까지
+
+## 45강 - 쿠키 직접 테스트
+- 핵심: 쿠키를 한 번 만들어 두면, 그 뒤 요청에는 브라우저가 `Cookie` 헤더를 알아서 붙인다. (코드 변경 없음)
+- 직접 해 본 실험 (앱을 띄우고 브라우저 콘솔에서)
+  ```js
+  await fetch("/api/v1/posts/1?step=before");   // 쿠키 만들기 전
+  document.cookie = "myCookie=hello; path=/";     // 쿠키 만들기
+  await fetch("/api/v1/posts/1?step=after");    // 쿠키 만든 후 (헤더는 안 건드림)
+  ```
+  - 서버가 받은 요청 헤더 (요청 상세 로그로 확인)
+    - before: Cookie 헤더 없음
+    - after: `Cookie: myCookie=hello` ← 우리가 붙이지 않았는데 들어옴
+  - 요청 상세 로그 켜는 법: `./gradlew bootRun --args='--spring.mvc.log-request-details=true --logging.level.org.springframework.web.servlet.DispatcherServlet=TRACE'`
+- 확인: 크롬 개발자 도구 → Application 탭 → Cookies
+- 일반 form 전송이든 fetch 든 똑같이 자동으로 붙는다.
