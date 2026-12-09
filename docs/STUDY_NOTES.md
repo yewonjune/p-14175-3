@@ -421,3 +421,13 @@
   - 요청 상세 로그 켜는 법: `./gradlew bootRun --args='--spring.mvc.log-request-details=true --logging.level.org.springframework.web.servlet.DispatcherServlet=TRACE'`
 - 확인: 크롬 개발자 도구 → Application 탭 → Cookies
 - 일반 form 전송이든 fetch 든 똑같이 자동으로 붙는다.
+
+## 46강 - HttpOnly 쿠키
+- 핵심: HttpOnly 옵션을 건 쿠키는 자바스크립트로 읽을 수 없다. 그래도 브라우저는 요청마다 자동으로 보낸다. (코드 변경 없음)
+- 왜: 43강처럼 XSS 스크립트가 실행돼도 `document.cookie` 로 열쇠를 꺼낼 수 없다 → 훔쳐갈 수 없다.
+- 비유: 금고에 넣은 열쇠. 나(자바스크립트)는 못 꺼내지만, 문 앞에 가면 자동으로 문이 열린다(자동 전송).
+- HttpOnly 쿠키 = 로컬 스토리지의 "계속 남아 있음" + 쿠키의 "자동 전송" + "자바스크립트로 못 읽음"
+- HttpOnly 쿠키는 서버만 만들 수 있다 (`Set-Cookie: apiKey=...; HttpOnly`) → 48강에서 로그인 성공 시 서버가 만들어 준다.
+- 스프링부트가 인증정보를 받는 두 가지 길
+  - Authorization 헤더: 앱(모바일/데스크톱)용. 앱은 브라우저가 아니라 쿠키가 잘 안 된다.
+  - 쿠키: 웹(브라우저)용
