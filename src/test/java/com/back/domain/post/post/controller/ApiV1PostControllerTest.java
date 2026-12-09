@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -399,5 +400,59 @@ public class ApiV1PostControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.authorId").value(memberService.findByUsername("user2").get().getId()))
                 .andExpect(jsonPath("$.data.authorName").value("유저2"));
+    }
+
+    @Test
+    @DisplayName("글 수정, without permission → 403-1")
+    void t_modifyWithoutPermission() throws Exception {
+        int id = 1; // 1번 글의 작성자는 user1
+
+        ResultActions resultActions = mvc
+                .perform(
+                        put("/api/v1/posts/" + id)
+                                .header("Authorization", bearerOf("user3")) // 남(user3)의 열쇠
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "title": "제목 new",
+                                            "content": "내용 new"
+                                        }
+                                        """)
+                )
+                .andDo(print());
+
+        resultActions
+                .andExpect(handler().handlerType(ApiV1PostController.class))
+                .andExpect(handler().methodName("modify"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.resultCode").value("403-1"))
+                .andExpect(jsonPath("$.msg").value("%d번 글 수정 권한이 없습니다.".formatted(id)));
+
+        // 막혔으니 글은 그대로여야 한다
+        Post post = postService.findById(id).get();
+        assertThat(post.getTitle()).isNotEqualTo("제목 new");
+    }
+
+    @Test
+    @DisplayName("글 삭제, without permission → 403-2")
+    void t_deleteWithoutPermission() throws Exception {
+        int id = 1; // 1번 글의 작성자는 user1
+
+        ResultActions resultActions = mvc
+                .perform(
+                        delete("/api/v1/posts/" + id)
+                                .header("Authorization", bearerOf("user3")) // 남(user3)의 열쇠
+                )
+                .andDo(print());
+
+        resultActions
+                .andExpect(handler().handlerType(ApiV1PostController.class))
+                .andExpect(handler().methodName("delete"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.resultCode").value("403-2"))
+                .andExpect(jsonPath("$.msg").value("%d번 글 삭제 권한이 없습니다.".formatted(id)));
+
+        // 막혔으니 글은 남아 있어야 한다
+        assertThat(postService.findById(id)).isPresent();
     }
 }
