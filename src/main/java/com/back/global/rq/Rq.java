@@ -37,13 +37,7 @@ public class Rq {
             apiKey = headerAuthorization.substring("Bearer ".length()).trim();
         } else {
             // 2순위: apiKey 쿠키 (웹에서 주로 사용, 브라우저가 자동으로 붙여 준다)
-            // 쿠키가 하나도 없으면 getCookies() 는 null → Optional 로 "null 이면 빈 배열" 로 바꿔서 처리
-            apiKey = Arrays.stream(Optional.ofNullable(req.getCookies()).orElse(new Cookie[0]))
-                    .filter(cookie -> "apiKey".equals(cookie.getName()))
-                    .map(Cookie::getValue)
-                    .filter(value -> value != null && !value.isBlank())
-                    .findFirst()
-                    .orElse("");
+            apiKey = getCookieValue("apiKey", "");
         }
 
         // 헤더에도 쿠키에도 열쇠가 없음
@@ -53,6 +47,17 @@ public class Rq {
         return memberService
                 .findByApiKey(apiKey)
                 .orElseThrow(() -> new ServiceException("401-3", "API 키가 유효하지 않습니다."));
+    }
+
+    // 요청에 붙어 온 쿠키 중 name 인 것의 값. 없거나 비어 있으면 defaultValue
+    // 쿠키가 하나도 없으면 getCookies() 는 null → Optional 로 "null 이면 빈 배열" 로 바꿔서 처리
+    private String getCookieValue(String name, String defaultValue) {
+        return Arrays.stream(Optional.ofNullable(req.getCookies()).orElse(new Cookie[0]))
+                .filter(cookie -> name.equals(cookie.getName()))
+                .map(Cookie::getValue)
+                .filter(value -> value != null && !value.isBlank())
+                .findFirst()
+                .orElse(defaultValue);
     }
 
     // 응답에 쿠키를 싣는다 → 응답 헤더 "Set-Cookie: name=value"
