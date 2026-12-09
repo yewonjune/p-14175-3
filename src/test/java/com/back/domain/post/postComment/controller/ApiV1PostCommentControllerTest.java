@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -204,5 +205,62 @@ public class ApiV1PostCommentControllerTest {
                 .andExpect(jsonPath("$.author").doesNotExist())
                 .andExpect(jsonPath("$.post").doesNotExist())
                 .andExpect(jsonPath("$..password").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("댓글 수정, without permission → 403-1")
+    void t_modifyWithoutPermission() throws Exception {
+        int postId = 1;
+        int id = 1; // 1번 댓글의 작성자는 user1
+        String otherApiKey = memberService.findByUsername("user3").get().getApiKey(); // 남(user3)의 열쇠
+
+        ResultActions resultActions = mvc
+                .perform(
+                        put("/api/v1/posts/%d/comments/%d".formatted(postId, id))
+                                .header("Authorization", "Bearer " + otherApiKey)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "content": "내용 new"
+                                        }
+                                        """)
+                )
+                .andDo(print());
+
+        resultActions
+                .andExpect(handler().handlerType(ApiV1PostCommentController.class))
+                .andExpect(handler().methodName("modify"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.resultCode").value("403-1"))
+                .andExpect(jsonPath("$.msg").value("%d번 댓글 수정 권한이 없습니다.".formatted(id)));
+
+        // 막혔으니 댓글은 그대로여야 한다
+        PostComment postComment = postService.findById(postId).get().findCommentById(id).get();
+        assertThat(postComment.getContent()).isNotEqualTo("내용 new");
+    }
+
+    @Test
+    @DisplayName("댓글 삭제, without permission → 403-2")
+    void t_deleteWithoutPermission() throws Exception {
+        int postId = 1;
+        int id = 1; // 1번 댓글의 작성자는 user1
+        String otherApiKey = memberService.findByUsername("user3").get().getApiKey(); // 남(user3)의 열쇠
+
+        ResultActions resultActions = mvc
+                .perform(
+                        delete("/api/v1/posts/%d/comments/%d".formatted(postId, id))
+                                .header("Authorization", "Bearer " + otherApiKey)
+                )
+                .andDo(print());
+
+        resultActions
+                .andExpect(handler().handlerType(ApiV1PostCommentController.class))
+                .andExpect(handler().methodName("delete"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.resultCode").value("403-2"))
+                .andExpect(jsonPath("$.msg").value("%d번 댓글 삭제 권한이 없습니다.".formatted(id)));
+
+        // 막혔으니 댓글은 남아 있어야 한다
+        assertThat(postService.findById(postId).get().findCommentById(id)).isPresent();
     }
 }
