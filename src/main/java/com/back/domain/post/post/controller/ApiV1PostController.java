@@ -1,11 +1,11 @@
 package com.back.domain.post.post.controller;
 
 import com.back.domain.member.member.entity.Member;
-import com.back.domain.member.member.service.MemberService;
 import com.back.domain.post.post.dto.PostDto;
 import com.back.domain.post.post.entity.Post;
 import com.back.domain.post.post.service.PostService;
 import com.back.global.exception.ServiceException;
+import com.back.global.rq.Rq;
 import com.back.global.rsData.RsData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +26,7 @@ import java.util.List;
 @Tag(name = "ApiV1PostController", description = "API 글 컨트롤러")
 public class ApiV1PostController {
     private final PostService postService;
-    private final MemberService memberService;
+    private final Rq rq;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -55,17 +55,9 @@ public class ApiV1PostController {
     @Transactional
     @Operation(summary = "삭제")
     public RsData<Void> delete(
-            @PathVariable int id,
-            @RequestHeader("Authorization") @NotBlank String authorization
+            @PathVariable int id
     ) {
-        // 인증: 너 누구야?
-        if (!authorization.startsWith("Bearer "))
-            throw new ServiceException("401-2", "Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.");
-
-        String apiKey = authorization.substring("Bearer ".length());
-
-        Member actor = memberService.findByApiKey(apiKey)
-                .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 apiKey 입니다."));
+        Member actor = rq.getActor();
 
         Post post = postService.findById(id).get();
 
@@ -96,19 +88,10 @@ public class ApiV1PostController {
     @Transactional
     @Operation(summary = "작성")
     public RsData<PostDto> write(
-            @RequestBody @Valid PostWriteReqBody reqBody,
-            // 인증정보는 URL(?apiKey=) 대신 헤더에 담는다. 형식: "Authorization: Bearer {apiKey}"
-            // 헤더가 아예 없으면 MissingRequestHeaderException → GlobalExceptionHandler 가 400-1 로 응답한다.
-            // 헤더는 있는데 값이 비어 있으면 @NotBlank 가 400-1 로 응답한다.
-            @RequestHeader("Authorization") @NotBlank String authorization
+            @RequestBody @Valid PostWriteReqBody reqBody
     ) {
-        if (!authorization.startsWith("Bearer "))
-            throw new ServiceException("401-2", "Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.");
+        Member actor = rq.getActor();
 
-        String apiKey = authorization.substring("Bearer ".length());
-
-        Member actor = memberService.findByApiKey(apiKey)
-                .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 apiKey 입니다."));
         Post post = postService.write(actor, reqBody.title, reqBody.content);
 
         return new RsData<>(
@@ -134,17 +117,9 @@ public class ApiV1PostController {
     @Operation(summary = "수정")
     public RsData<Void> modify(
             @PathVariable int id,
-            @RequestBody @Valid PostModifyReqBody reqBody,
-            @RequestHeader("Authorization") @NotBlank String authorization
+            @RequestBody @Valid PostModifyReqBody reqBody
     ) {
-        // 인증: 너 누구야?
-        if (!authorization.startsWith("Bearer "))
-            throw new ServiceException("401-2", "Authorization 헤더는 'Bearer {apiKey}' 형식이어야 합니다.");
-
-        String apiKey = authorization.substring("Bearer ".length());
-
-        Member actor = memberService.findByApiKey(apiKey)
-                .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 apiKey 입니다."));
+        Member actor = rq.getActor();
 
         Post post = postService.findById(id).get();
 
