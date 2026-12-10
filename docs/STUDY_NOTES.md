@@ -516,3 +516,19 @@
 - 주의
   - 실제 서비스에서는 이러면 안 된다(누구나 추측 가능) → 54강에서 운영모드가 아닐 때만 하도록 바꾼다.
   - 개발용 DB 에 이미 회원이 있으면 work1 이 건너뛰어져서 옛 apiKey 가 그대로 → `db_dev.mv.db` 를 지우고 다시 실행
+
+## 54강 - 운영모드가 아닐 때만 apiKey 를 아이디로
+- 핵심: apiKey 를 아이디와 같게 만드는 일은 개발/테스트 때만. 운영(실제 서비스)에서는 랜덤 값 그대로.
+- 왜: apiKey 가 `admin` 이면 누구나 맞힐 수 있다. 개발할 때만 편하게 쓰고 운영에서는 막아야 한다.
+- 어떻게
+  - `AppConfig` 추가 : `AppConfig.isDev()`, `isTest()`, `isProd()`, `isNotProd()` 로 지금 모드를 어디서든 물어본다.
+  - `BaseInitData.work1()` : `if (AppConfig.isNotProd()) member.modifyApiKey(...)`
+- static 변수에 주입받기
+  - `AppConfig.isDev()` 처럼 객체 없이 부르려면 `environment` 가 static 이어야 한다.
+  - static 은 롬복(@RequiredArgsConstructor)이 못 넣어준다 → 직접 써야 한다.
+  - 방법 1 생성자 주입 : 생성자에서 `AppConfig.environment = environment;`
+  - 방법 2 세터 주입(적용) : `@Autowired` 붙인 세터에서 넣는다. 세터 자체에는 static 을 붙이면 안 된다.
+- 왜 static 메서드로? `environment` 를 주입받지 않아도 되고, `environment.matchesProfiles("dev")` 보다 읽기 쉽다.
+- 강의 코드와 다르게 한 점
+  - 조건 없는 `modifyApiKey` 줄은 지웠다 (남겨두면 운영에서도 바뀐다)
+  - `isTest()` 의 잘못 붙은 `!` 를 뺐다
