@@ -532,3 +532,15 @@
 - 강의 코드와 다르게 한 점
   - 조건 없는 `modifyApiKey` 줄은 지웠다 (남겨두면 운영에서도 바뀐다)
   - `isTest()` 의 잘못 붙은 `!` 를 뺐다
+
+## 55강 - 로그아웃 (HttpOnly 쿠키는 서버만 지울 수 있다)
+- 핵심: `DELETE /api/v1/members/logout` → 서버가 apiKey 쿠키를 지워 준다. 응답 `200-1 로그아웃 되었습니다.`
+- 왜: HttpOnly 쿠키는 자바스크립트가 읽지도 지우지도 못한다 → 로그아웃은 서버가 해줘야 한다.
+- 어떻게 지우나
+  - 서버가 브라우저 안의 쿠키를 직접 지울 수는 없다.
+  - 같은 이름으로 "값은 비우고 수명 0초"인 쿠키를 응답에 싣는다 → `Set-Cookie: apiKey=; Max-Age=0; Path=/; HttpOnly`
+  - 브라우저는 Max-Age=0 인 쿠키를 받자마자 스스로 지운다.
+  - Path 는 만들 때와 같아야(/) 같은 쿠키로 인식해서 지워진다.
+- 코드: `Rq.deleteCookie(name)` 추가, 컨트롤러 `logout()` 에서 `rq.deleteCookie("apiKey")`
+- 순서: 테스트 먼저(쿠키 값 비었는지, Max-Age=0, Path=/, HttpOnly) 실패 확인 → 구현 → 통과
+- 포스트맨: 로그아웃 요청의 Post Response Script 에 `pm.collectionVariables.set("apiKey", "");` → 저장해 둔 apiKey 도 비운다.
