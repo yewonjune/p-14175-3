@@ -116,7 +116,7 @@ public class AuthTokenServiceTest {
     }
 
     @Test
-    @DisplayName("authTokenService.genAccessToken(member);")
+    @DisplayName("authTokenService.genAccessToken(member); authTokenService.payload(accessToken);")
     void t4() {
         Member memberUser1 = memberService.findByUsername("user1").get();
 
@@ -125,5 +125,16 @@ public class AuthTokenServiceTest {
         assertThat(accessToken).isNotBlank();
 
         System.out.println("accessToken = " + accessToken);
+
+        // 토큰에서 꺼낸 회원 정보가 user1 의 것과 같다 → DB 를 안 보고도 누구인지 알 수 있다
+        Map<String, Object> parsedPayload = authTokenService.payload(accessToken);
+
+        assertThat(parsedPayload)
+                .containsAllEntriesOf(
+                        Map.of(
+                                "id", memberUser1.getId(),
+                                "username", memberUser1.getUsername()
+                        )
+                );
     }
 }
