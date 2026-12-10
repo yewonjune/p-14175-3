@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 
 // Rq = Request 의 줄임말. 여러 컨트롤러에서 똑같이 반복되는 "요청 관련 일"을 모아둔 도우미
@@ -24,29 +25,55 @@ public class Rq {
     private final HttpServletResponse resp; // 대리 객체: 쓸 때마다 지금 응답으로 연결된다
 
     // 지금 요청을 보낸 회원(actor). 컨트롤러 5곳에 복사돼 있던 열쇠 확인 코드를 여기로 모았다.
+    // apiKey 는 필수, accessToken 은 선택. accessToken 이 있고 진짜면 그것을 먼저 쓴다.
     public Member getActor() {
         String apiKey;
+        String accessToken;
 
         String headerAuthorization = getHeader("Authorization", "");
 
         if (!headerAuthorization.isBlank()) {
             // 1순위: Authorization 헤더 (앱에서 주로 사용)
+            // 형식: "Bearer apiKey" 또는 "Bearer apiKey accessToken"
             if (!headerAuthorization.startsWith("Bearer "))
                 throw new ServiceException("401-2", "Authorization 헤더가 Bearer 형식이 아닙니다.");
 
-            apiKey = headerAuthorization.substring("Bearer ".length()).trim();
+            // 공백으로 최대 3조각 : ["Bearer", apiKey, accessToken]
+            String[] headerAuthorizationBits = headerAuthorization.split(" ", 3);
+
+            apiKey = headerAuthorizationBits[1];
+            accessToken = headerAuthorizationBits.length == 3 ? headerAuthorizationBits[2] : "";
         } else {
-            // 2순위: apiKey 쿠키 (웹에서 주로 사용, 브라우저가 자동으로 붙여 준다)
+            // 2순위: 쿠키 (웹에서 주로 사용, 브라우저가 자동으로 붙여 준다)
             apiKey = getCookieValue("apiKey", "");
+            accessToken = getCookieValue("accessToken", "");
         }
 
         // 헤더에도 쿠키에도 열쇠가 없음
         if (apiKey.isBlank())
             throw new ServiceException("401-1", "로그인 후 이용해주세요.");
 
-        return memberService
-                .findByApiKey(apiKey)
-                .orElseThrow(() -> new ServiceException("401-3", "API 키가 유효하지 않습니다."));
+        Member member = null;
+
+        // 먼저 accessToken 으로 시도 : 토큰이 진짜면 그 안에 적힌 id 가 곧 요청한 회원
+        if (!accessToken.isBlank()) {
+            Map<String, Object> payload = memberService.payload(accessToken);
+
+            if (payload != null) {
+                int id = (int) payload.get("id");
+                member = memberService.findById(id) // 임시코드, 추후 DB 조회 없이 회원객체 생성할 예정
+                        .orElse(null);
+            }
+        }
+
+        // accessToken 이 없거나, 가짜거나, 만료됐으면 → 예전처럼 apiKey 로 회원을 찾는다
+        if (member == null) {
+            member = memberService
+                    .findByApiKey(apiKey)
+                    .orElseThrow(() -> new ServiceException("401-3", "API 키가 유효하지 않습니다."));
+        }
+
+        return member;
     }
 
     // 요청 헤더 name 의 값. 없거나 비어 있으면 defaultValue → 호출하는 쪽에서 null 걱정을 안 해도 된다

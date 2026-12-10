@@ -280,4 +280,40 @@ public class ApiV1MemberControllerTest {
                     assertThat(accessTokenCookie.isHttpOnly()).isTrue();
                 });
     }
+
+    @Test
+    @DisplayName("내 정보, 올바른 accessToken 이 있으면 apiKey 가 틀려도 통과 (accessToken 우선)")
+    void t13() throws Exception {
+        Member actor = memberService.findByUsername("user1").get();
+        String actorAccessToken = memberService.genAccessToken(actor);
+
+        mvc
+                .perform(
+                        get("/api/v1/members/me")
+                                // 형식: Bearer apiKey accessToken
+                                .header("Authorization", "Bearer wrong-api-key " + actorAccessToken)
+                )
+                .andDo(print())
+                .andExpect(handler().methodName("me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.msg").value("%s님의 정보입니다.".formatted(actor.getName())))
+                .andExpect(jsonPath("$.data.id").value(actor.getId()));
+    }
+
+    @Test
+    @DisplayName("내 정보, accessToken 이 가짜여도 apiKey 가 올바르면 통과 (apiKey 로 대신 확인)")
+    void t14() throws Exception {
+        Member actor = memberService.findByUsername("user1").get();
+
+        mvc
+                .perform(
+                        get("/api/v1/members/me")
+                                .header("Authorization", "Bearer " + actor.getApiKey() + " wrong-access-token")
+                )
+                .andDo(print())
+                .andExpect(handler().methodName("me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.msg").value("%s님의 정보입니다.".formatted(actor.getName())))
+                .andExpect(jsonPath("$.data.id").value(actor.getId()));
+    }
 }
