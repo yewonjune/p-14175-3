@@ -722,3 +722,18 @@
   - `custom.jwt.secretKey` : 시크릿 키
   - `custom.accessToken.expirationSeconds: "#{60*20}"` : 계산식. 1200초 = 20분 (1년 → 20분으로 짧아짐)
 - 주의: 실제 서비스에서는 시크릿 키를 파일에 적어 깃에 올리면 안 된다. (지금 값은 강의용 예시)
+
+## 74강 - 로그인하면 엑세스 토큰도 발급 (apiKey 는 계속 사용)
+- 핵심: 로그인 응답에 apiKey 와 함께 accessToken 도 준다. 본문에도 넣고, 쿠키로도 심는다. 로그아웃하면 두 쿠키를 모두 지운다.
+- 왜: 엑세스 토큰을 쓰려면 먼저 클라이언트에게 줘야 한다. apiKey 는 리프레시 토큰 역할로 계속 필요하다(60강).
+- 코드
+  - `MemberLoginResBody` 에 `accessToken` 추가
+  - `login()` : `memberService.genAccessToken(member)` → `rq.setCookie("accessToken", accessToken)`
+  - `logout()` : `rq.deleteCookie("accessToken")` 추가
+  - `MemberService.genAccessToken(member)` : 실제 일은 AuthTokenService 에게 넘긴다
+  - `AuthTokenService` 의 메서드에서 public 제거 → 같은 패키지(MemberService)에서만 부를 수 있다
+- 왜 AuthTokenService 를 감추나
+  - 다른 곳은 AuthTokenService 를 몰라도 되고, 이미 잘 아는 MemberService 만 쓰면 된다 → 전체가 단순해진다
+  - 그렇다고 기능을 전부 MemberService 로 옮기면 MemberService 가 너무 커진다(한 클래스는 한 가지 일만)
+- 순서: 테스트 먼저(로그인 응답/쿠키에 accessToken, 로그아웃 때 삭제) 실패 확인 → 구현 → 통과
+- 강의 코드와 다르게 한 점: 테스트에서 accessToken 쿠키의 HttpOnly 를 확인할 때 apiKey 쿠키를 보던 것을 accessToken 쿠키로 고쳤다
