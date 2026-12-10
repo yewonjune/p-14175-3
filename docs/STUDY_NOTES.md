@@ -657,3 +657,11 @@
   - 시크릿 키가 막는 건 "읽기" 가 아니라 "몰래 고치기".
 - 확인 사이트: https://jwt.is/ (토큰 + 시크릿 키 입력 → 내용과 서명이 맞는지 보여 준다. 테스트용만 넣기)
 - 설계: AuthTokenService 는 MemberService 에서만 쓴다. AuthTokenService 는 jjwt 를 직접 쓰지 않고 `Ut.jwt` 도우미를 쓴다.
+
+## 66강 - Ut.jwt.toString 으로 편하게 JWT 생성
+- 핵심: 65강의 긴 JWT 생성 코드를 `Ut.jwt.toString(시크릿 키, 수명(초), 내용)` 한 번 호출로 줄였다.
+- 왜
+  - 토큰을 만들 때마다 긴 코드를 반복하지 않으려고
+  - jjwt 를 직접 다루는 코드를 한 곳(Ut)에만 둔다 → 다른 코드는 jjwt 를 몰라도 되고, 라이브러리를 바꿔도 여기만 고치면 된다
+- `Ut` : 도우미 함수 모음(com.back.standard.util). `jwt` 는 그 안의 클래스인데 `Ut.jwt.toString(...)` 으로 읽히게 일부러 소문자 이름.
+- 테스트: 수명/시크릿 키를 필드로 올려 같이 쓰고, `t3` 에서 도우미로 JWT 생성
