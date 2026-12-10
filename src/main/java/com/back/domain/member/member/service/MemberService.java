@@ -11,6 +11,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class MemberService {
+    private final AuthTokenService authTokenService;
     private final MemberRepository memberRepository;
 
     public long count() {
@@ -35,5 +36,10 @@ public class MemberService {
 
     public Optional<Member> findByApiKey(String apiKey) {
         return memberRepository.findByApiKey(apiKey);
+    }
+
+    // 엑세스 토큰 만들기. 실제 일은 AuthTokenService 가 하고, 밖에서는 MemberService 를 통해서만 쓴다.
+    public String genAccessToken(Member member) {
+        return authTokenService.genAccessToken(member);
     }
 }

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 // 인증 토큰(엑세스 토큰 = JWT) 을 만들고 검사하는 일을 맡는 서비스
+// 메서드에 public 이 없다 → 같은 패키지(MemberService)에서만 부를 수 있다.
+// 다른 곳은 AuthTokenService 를 몰라도 되고, 이미 잘 아는 MemberService 만 쓰면 된다.
 @Service
 public class AuthTokenService {
     // 설정파일(application.yaml)의 custom.accessToken.expirationSeconds 값을 넣어 준다. 엑세스 토큰 수명(초)
@@ -20,7 +22,7 @@ public class AuthTokenService {
 
     // 회원 정보(id, username)를 담은 엑세스 토큰을 만든다.
     // 서버는 나중에 이 토큰만 읽고 "누가 보낸 요청인지" 알 수 있다 → 회원 조회(SELECT)가 필요 없다.
-    public String genAccessToken(Member member) {
+    String genAccessToken(Member member) {
         long id = member.getId();
         String username = member.getUsername();
 
@@ -32,7 +34,7 @@ public class AuthTokenService {
     }
 
     // 엑세스 토큰에서 회원 정보(id, username)만 꺼낸다. 진짜 토큰이 아니면 null
-    public Map<String, Object> payload(String accessToken) {
+    Map<String, Object> payload(String accessToken) {
         Map<String, Object> parsedPayload = Ut.jwt.payload(secret, accessToken);
 
         if (parsedPayload == null) return null;
