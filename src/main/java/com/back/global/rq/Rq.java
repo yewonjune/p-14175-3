@@ -69,22 +69,26 @@ public class Rq {
     }
 
     // 응답에 쿠키를 싣는다 → 응답 헤더 "Set-Cookie: name=value"
+    // 값이 비어 있으면(null, "") "그 쿠키를 지워라" 는 뜻으로 처리한다.
     public void setCookie(String name, String value) {
+        if (value == null) value = "";
+
         Cookie cookie = new Cookie(name, value);
         cookie.setPath("/");      // 모든 주소(/api/v1/posts 등)의 요청에 따라가도록. 없으면 쿠키를 만든 주소 아래로만 간다.
         cookie.setHttpOnly(true); // 자바스크립트(document.cookie)로 못 읽게 → XSS 로 열쇠를 훔칠 수 없다
+
+        // 값이 없다 = 삭제. 수명 0초짜리로 덮어쓰면 브라우저가 스스로 지운다.
+        // (수명을 안 정하면 세션 쿠키 : 브라우저를 완전히 닫을 때 지워진다)
+        if (value.isBlank()) {
+            cookie.setMaxAge(0);
+        }
 
         resp.addCookie(cookie);
     }
 
     // 브라우저의 쿠키를 지운다 → 응답 헤더 "Set-Cookie: name=; Max-Age=0"
-    // 서버가 브라우저의 쿠키를 직접 지울 수는 없다. "수명 0초짜리로 덮어써" 라고 시키면 브라우저가 스스로 지운다.
+    // 쿠키를 만드는 코드(Path, HttpOnly)가 두 군데 있으면 한쪽만 고쳐서 어긋날 수 있다 → setCookie 하나로 모았다.
     public void deleteCookie(String name) {
-        Cookie cookie = new Cookie(name, "");
-        cookie.setPath("/");      // 만들 때와 같은 Path 여야 같은 쿠키로 인식해서 지워진다
-        cookie.setHttpOnly(true);
-        cookie.setMaxAge(0);      // 수명 0초 = 즉시 삭제
-
-        resp.addCookie(cookie);
+        setCookie(name, null);
     }
 }
