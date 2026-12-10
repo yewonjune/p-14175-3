@@ -31,4 +31,9 @@ public class Member extends BaseEntity {
     public String getName() {
         return nickname;
     }
+
+    // apiKey 를 원하는 값으로 바꾼다. (샘플 회원의 apiKey 를 외우기 쉽게 만들 때 사용)
+    public void modifyApiKey(String apiKey) {
+        this.apiKey = apiKey;
+    }
 }
