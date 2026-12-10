@@ -544,3 +544,14 @@
 - 코드: `Rq.deleteCookie(name)` 추가, 컨트롤러 `logout()` 에서 `rq.deleteCookie("apiKey")`
 - 순서: 테스트 먼저(쿠키 값 비었는지, Max-Age=0, Path=/, HttpOnly) 실패 확인 → 구현 → 통과
 - 포스트맨: 로그아웃 요청의 Post Response Script 에 `pm.collectionVariables.set("apiKey", "");` → 저장해 둔 apiKey 도 비운다.
+
+## 56강 - 쿠키 덕분에 API 문서 화면에서도 로그인/로그아웃이 된다
+- 핵심: http://localhost:8080/swagger-ui/index.html 에서 로그인을 실행하면, 그 뒤 글 작성 등이 그냥 된다. (코드 변경 없음)
+- 왜: 문서 화면도 브라우저에서 열리는 웹 페이지다 → 로그인 응답의 apiKey 쿠키를 브라우저가 저장하고, 이후 요청에 자동으로 붙인다.
+- 확인한 흐름 (쿠키만 사용, 헤더 없음)
+  1. 로그인 전 내 정보 → `401-1 로그인 후 이용해주세요.`
+  2. 로그인 → 응답 헤더 `Set-Cookie: apiKey=user1; Path=/; HttpOnly`
+  3. 내 정보 → `유저1님의 정보입니다.`
+  4. 로그아웃 → 응답 헤더 `Set-Cookie: apiKey=; Expires=1970년...; Path=/; HttpOnly` (이미 지난 만료시각 = 즉시 삭제)
+  5. 내 정보 → 다시 `401-1`
+- 쿠키 보는 곳: 개발자도구(F12) → Application → Cookies
