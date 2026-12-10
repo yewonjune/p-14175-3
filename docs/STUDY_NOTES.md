@@ -555,3 +555,13 @@
   4. 로그아웃 → 응답 헤더 `Set-Cookie: apiKey=; Expires=1970년...; Path=/; HttpOnly` (이미 지난 만료시각 = 즉시 삭제)
   5. 내 정보 → 다시 `401-1`
 - 쿠키 보는 곳: 개발자도구(F12) → Application → Cookies
+
+## 57강 - 문서 화면에 로그인(Authorize) 버튼 추가
+- 핵심: 문서 화면의 자물쇠 버튼에 열쇠를 넣어두면, 문서에서 보내는 요청에 `Authorization: Bearer 열쇠` 헤더가 붙는다.
+- 왜: 56강의 쿠키 방식은 웹에서만 통한다. 앱이 쓰는 헤더 방식도 문서에서 시험해 볼 수 있어야 한다.
+- 어떻게 (둘 다 있어야 한다)
+  1. `SpringDocConfig` 에 `@SecurityScheme(name = "bearerAuth", type = HTTP, scheme = "bearer", bearerFormat = "JWT")` → 버튼이 생긴다
+  2. 컨트롤러 3개에 `@SecurityRequirement(name = "bearerAuth")` → 버튼에 넣은 열쇠를 그 컨트롤러의 요청에 붙인다
+  - 1번만 있으면 버튼은 생기지만 요청에 열쇠가 안 붙는다.
+- 사용: Authorize → `user1` 입력 (`Bearer ` 는 자동으로 붙는다) → 내 정보 실행 → `유저1님의 정보입니다.`
+- 확인: 문서 정보(/v3/api-docs/apiV1)에 bearerAuth 설정이 생기고, 글 작성 요청에 연결된 것 확인
