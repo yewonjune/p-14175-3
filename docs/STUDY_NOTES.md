@@ -642,3 +642,18 @@
   - 서명 방식 (알고리즘)
   - 담을 내용 (클레임). 예) {name="Paul", age=20}
   - 만든 시각(iat), 만료 시각(exp)
+
+## 65강 - JWT 생성 테스트
+- 핵심: 테스트에서 jjwt 로 `{name="Paul", age=23}` 을 담은 JWT 를 직접 만들어 봤다.
+- 만드는 순서
+  1. 시크릿 키 준비 : `Keys.hmacShaKeyFor(긴 글자.getBytes())`
+  2. 만든 시각, 만료 시각(1년 뒤) 정하기
+  3. `Jwts.builder().claims(내용).issuedAt(만든 시각).expiration(만료 시각).signWith(시크릿 키).compact()`
+- 결과: `eyJhbGci....eyJuYW1l....t8xL73Su...` 처럼 점(.)으로 나뉜 세 덩어리
+  - 첫째 : 서명 방식 / 둘째 : 담은 내용(+ iat, exp) / 셋째 : 서명(도장)
+- JWT 는 암호화가 아니다
+  - 둘째 덩어리는 모양만 바꾼 것(Base64 인코딩) → 시크릿 키 없이도 누구나 읽을 수 있다. 봉투에 넣은 편지.
+  - 그래서 비밀번호 같은 민감한 정보는 넣으면 안 된다.
+  - 시크릿 키가 막는 건 "읽기" 가 아니라 "몰래 고치기".
+- 확인 사이트: https://jwt.is/ (토큰 + 시크릿 키 입력 → 내용과 서명이 맞는지 보여 준다. 테스트용만 넣기)
+- 설계: AuthTokenService 는 MemberService 에서만 쓴다. AuthTokenService 는 jjwt 를 직접 쓰지 않고 `Ut.jwt` 도우미를 쓴다.
