@@ -603,3 +603,9 @@
   - 서버 부담 : 엑세스 토큰은 없음(DB 조회 X) / 리프레시 토큰은 있음(DB 조회 O)
   - 용도 : 엑세스 토큰은 요청 인증 / 리프레시 토큰은 새 엑세스 토큰 발급 (이걸로 인증도 가능)
 - 왜 둘 다? 엑세스 토큰은 빠르지만 중간에 못 막는다 → 수명을 짧게. 짧으면 자주 끊기니까 → 오래 가고 막을 수 있는 리프레시 토큰으로 다시 받는다.
+
+## 61강 - 지금 구조: 요청마다 회원 조회 쿼리가 실행된다
+- 핵심: 인증이 필요한 요청이 올 때마다 `SELECT * FROM member WHERE api_key = ?` 가 한 번씩 실행된다. (코드 변경 없음)
+- 왜: apiKey 는 그냥 랜덤 글자라서, 그것만 봐서는 누구 것인지 알 수 없다 → DB 에 물어봐야 한다. (`rq.getActor()` → `memberService.findByApiKey(apiKey)`)
+- 직접 확인: `Authorization: Bearer user1` 로 내 정보 요청 → 서버 로그에 `select ... from member where api_key=?` (값 user1) 이 찍힌다.
+- 글 쓰기라면 쿼리 2번 : 회원 조회(SELECT) + 글 저장(INSERT)
