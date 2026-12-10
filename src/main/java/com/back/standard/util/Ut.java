@@ -8,6 +8,7 @@ import io.jsonwebtoken.security.Keys;
 import javax.crypto.SecretKey;
 import java.security.Key;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 // Ut = Util 의 줄임말. 어디서든 쓸 수 있는 도우미 함수 모음
@@ -56,6 +57,24 @@ public class Ut {
             }
 
             return true;
+        }
+
+        // JWT 에 담긴 내용(payload)을 꺼낸다. 진짜가 아니면(위조, 만료, 형식 오류) null
+        public static Map<String, Object> payload(String secret, String jwtStr) {
+            SecretKey secretKey = Keys.hmacShaKeyFor(secret.getBytes());
+
+            try {
+                // 꺼낸 내용을 흔한 Map 으로 바꿔서 돌려준다 → 받는 쪽은 jjwt 의 Claims 를 몰라도 된다
+                return new LinkedHashMap<>(
+                        Jwts.parser()
+                                .verifyWith(secretKey)
+                                .build()
+                                .parseSignedClaims(jwtStr)
+                                .getPayload()
+                );
+            } catch (Exception e) {
+                return null;
+            }
         }
     }
 }
