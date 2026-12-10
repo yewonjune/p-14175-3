@@ -506,3 +506,13 @@
 | 웹은 열쇠를 헤더에 못 붙임 | 48~49강 로그인 시 HttpOnly 쿠키 발급, 51강 쿠키로도 인증 |
 | getActor 가 길고 null 체크가 지저분 | 52강 getHeader, getCookieValue |
 - 남은 문제: 로그아웃(쿠키 삭제)이 없다 → 59강
+
+## 53강 - 샘플 회원의 apiKey 를 username 과 똑같이
+- 핵심: 샘플 회원 5명(system, admin, user1~3)은 apiKey 가 랜덤 값이 아니라 아이디와 같다. (user1 의 apiKey = `user1`)
+- 왜: 랜덤 값은 매번 로그인해서 복사해 와야 한다. 아이디와 같으면 외워서 바로 테스트할 수 있다.
+- 어떻게
+  - `Member.modifyApiKey(apiKey)` 추가
+  - `BaseInitData.work1()` 에서 회원을 만든 직후 `modifyApiKey(username)` 호출
+- 주의
+  - 실제 서비스에서는 이러면 안 된다(누구나 추측 가능) → 54강에서 운영모드가 아닐 때만 하도록 바꾼다.
+  - 개발용 DB 에 이미 회원이 있으면 work1 이 건너뛰어져서 옛 apiKey 가 그대로 → `db_dev.mv.db` 를 지우고 다시 실행
