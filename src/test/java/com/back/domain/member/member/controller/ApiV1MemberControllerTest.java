@@ -125,6 +125,8 @@ public class ApiV1MemberControllerTest {
                 .andExpect(jsonPath("$.data.item.modifyDate").value(Matchers.startsWith(member.getModifyDate().toString().substring(0, 20))))
                 .andExpect(jsonPath("$.data.item.name").value(member.getName()))
                 .andExpect(jsonPath("$.data.apiKey").value(member.getApiKey()))
+                // 로그인 성공하면 엑세스 토큰(JWT)도 준다. 만들 때마다 값이 달라서 "비어 있지 않다" 만 확인
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
                 // 로그인 성공하면 서버가 apiKey 쿠키도 만들어 준다 (응답 헤더 Set-Cookie)
                 .andExpect(
                         result -> {
@@ -133,6 +135,13 @@ public class ApiV1MemberControllerTest {
                             assertThat(apiKeyCookie.getValue()).isEqualTo(member.getApiKey());
                             assertThat(apiKeyCookie.getPath()).isEqualTo("/"); // 모든 주소의 요청에 따라간다
                             assertThat(apiKeyCookie.isHttpOnly()).isTrue();     // 자바스크립트로 못 읽는다 (XSS 방어)
+
+                            // 엑세스 토큰도 쿠키로 만들어 준다
+                            Cookie accessTokenCookie = result.getResponse().getCookie("accessToken");
+                            assertThat(accessTokenCookie).isNotNull();
+                            assertThat(accessTokenCookie.getValue()).isNotBlank();
+                            assertThat(accessTokenCookie.getPath()).isEqualTo("/");
+                            assertThat(accessTokenCookie.isHttpOnly()).isTrue();
                         }
                 );
     }
@@ -261,6 +270,14 @@ public class ApiV1MemberControllerTest {
                     assertThat(apiKeyCookie.getMaxAge()).isEqualTo(0);
                     assertThat(apiKeyCookie.getPath()).isEqualTo("/");
                     assertThat(apiKeyCookie.isHttpOnly()).isTrue();
+
+                    // 로그아웃하면 엑세스 토큰 쿠키도 같이 지운다
+                    Cookie accessTokenCookie = result.getResponse().getCookie("accessToken");
+                    assertThat(accessTokenCookie).isNotNull();
+                    assertThat(accessTokenCookie.getValue()).isEmpty();
+                    assertThat(accessTokenCookie.getMaxAge()).isEqualTo(0);
+                    assertThat(accessTokenCookie.getPath()).isEqualTo("/");
+                    assertThat(accessTokenCookie.isHttpOnly()).isTrue();
                 });
     }
 }
