@@ -5,6 +5,7 @@ import io.jsonwebtoken.ClaimsBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
+import javax.crypto.SecretKey;
 import java.security.Key;
 import java.util.Date;
 import java.util.Map;
@@ -38,6 +39,23 @@ public class Ut {
                     .compact();
 
             return jwt;
+        }
+
+        // JWT 가 진짜인지(이 시크릿 키로 서명됐고, 만료되지 않았는지) 확인한다.
+        public static boolean isValid(String secret, String jwtStr) {
+            SecretKey secretKey = Keys.hmacShaKeyFor(secret.getBytes());
+
+            try {
+                // 위조됐거나, 만료됐거나, 형식이 틀리면 여기서 예외가 터진다
+                Jwts.parser()
+                        .verifyWith(secretKey)
+                        .build()
+                        .parseSignedClaims(jwtStr);
+            } catch (Exception e) {
+                return false;
+            }
+
+            return true;
         }
     }
 }

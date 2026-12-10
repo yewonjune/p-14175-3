@@ -85,7 +85,7 @@ public class AuthTokenServiceTest {
     }
 
     @Test
-    @DisplayName("Ut.jwt.toString 를 통해서 JWT 생성, {name=\"Paul\", age=23}")
+    @DisplayName("Ut.jwt.toString 를 통해서 JWT 생성, {name=\"Paul\", age=23}, 그리고 jwt 유효성 체크")
     void t3() {
         // t2 의 긴 코드가 함수 호출 한 번으로 줄었다
         String jwt = Ut.jwt.toString(
@@ -96,7 +96,16 @@ public class AuthTokenServiceTest {
 
         assertThat(jwt).isNotBlank();
 
-        System.out.println("jwt = " + jwt);
+        assertThat(
+                Ut.jwt.isValid(secret, jwt)
+        )
+                .isTrue();
+
+        // 한 글자라도 바뀌면(위조) 가짜로 판정된다
+        assertThat(
+                Ut.jwt.isValid(secret, jwt + "x")
+        )
+                .isFalse();
     }
 
     @Test
