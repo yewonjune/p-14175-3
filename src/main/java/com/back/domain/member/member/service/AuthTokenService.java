@@ -2,6 +2,7 @@ package com.back.domain.member.member.service;
 
 import com.back.domain.member.member.entity.Member;
 import com.back.standard.util.Ut;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -9,9 +10,13 @@ import java.util.Map;
 // 인증 토큰(엑세스 토큰 = JWT) 을 만들고 검사하는 일을 맡는 서비스
 @Service
 public class AuthTokenService {
-    // 만들 때와 꺼낼 때 같은 값을 써야 해서 필드로 올렸다. (73강에서 설정파일로 옮긴다)
-    private final int expireSeconds = 60 * 60 * 24 * 365;
-    private final String secret = "abcdefghijklmnopqrstuvwxyz1234567890abcdefghijklmnopqrstuvwxyz1234567890";
+    // 설정파일(application.yaml)의 custom.accessToken.expirationSeconds 값을 넣어 준다. 엑세스 토큰 수명(초)
+    @Value("${custom.accessToken.expirationSeconds}")
+    private int expireSeconds;
+
+    // 설정파일의 custom.jwt.secretKey 값을 넣어 준다. 서명에 쓰는 시크릿 키
+    @Value("${custom.jwt.secretKey}")
+    private String secret;
 
     // 회원 정보(id, username)를 담은 엑세스 토큰을 만든다.
     // 서버는 나중에 이 토큰만 읽고 "누가 보낸 요청인지" 알 수 있다 → 회원 조회(SELECT)가 필요 없다.

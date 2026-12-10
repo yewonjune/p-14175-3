@@ -25,3 +25,10 @@ logging:
     org.hibernate.orm.jdbc.bind: TRACE
     org.hibernate.orm.jdbc.extract: TRACE
     org.springframework.transaction.interceptor: TRACE
+custom:
+  jwt:
+    # JWT 서명에 쓰는 시크릿 키. 실제 서비스에서는 이렇게 파일에 적어 깃에 올리면 안 된다.
+    secretKey: abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789
+  accessToken:
+    # 엑세스 토큰 수명(초). "#{...}" 는 계산식 → 60*20 = 1200초 = 20분
+    expirationSeconds: "#{60*20}"

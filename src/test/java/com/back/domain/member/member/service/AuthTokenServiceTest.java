@@ -8,6 +8,7 @@ import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,9 +31,12 @@ public class AuthTokenServiceTest {
     @Autowired
     private AuthTokenService authTokenService;
 
-    // 테스트들이 같이 쓰는 값 : 수명 1년, 시크릿 키
-    private final int expireSeconds = 60 * 60 * 24 * 365;
-    private final String secret = "abcdefghijklmnopqrstuvwxyz1234567890abcdefghijklmnopqrstuvwxyz1234567890";
+    // 테스트도 설정파일의 값을 그대로 쓴다
+    @Value("${custom.accessToken.expirationSeconds}")
+    private int expireSeconds;
+
+    @Value("${custom.jwt.secretKey}")
+    private String secret;
 
     @Test
     @DisplayName("authTokenService 서비스가 존재한다.")
@@ -43,7 +47,7 @@ public class AuthTokenServiceTest {
     @Test
     @DisplayName("jjwt 최신 방식으로 JWT 생성, {name=\"Paul\", age=23}, 그리고 payload 추출")
     void t2() {
-        // 토큰 만료기간: 1년
+        // 토큰 만료기간: 설정파일의 값(20분)
         long expireMillis = 1000L * expireSeconds;
 
         // 시크릿 키 : 서버만 아는 비밀 글자. 이걸로 서명(도장)을 찍는다. 충분히 길어야 한다.
