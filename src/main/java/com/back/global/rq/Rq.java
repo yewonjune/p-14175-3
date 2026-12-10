@@ -76,4 +76,15 @@ public class Rq {
 
         resp.addCookie(cookie);
     }
+
+    // 브라우저의 쿠키를 지운다 → 응답 헤더 "Set-Cookie: name=; Max-Age=0"
+    // 서버가 브라우저의 쿠키를 직접 지울 수는 없다. "수명 0초짜리로 덮어써" 라고 시키면 브라우저가 스스로 지운다.
+    public void deleteCookie(String name) {
+        Cookie cookie = new Cookie(name, "");
+        cookie.setPath("/");      // 만들 때와 같은 Path 여야 같은 쿠키로 인식해서 지워진다
+        cookie.setHttpOnly(true);
+        cookie.setMaxAge(0);      // 수명 0초 = 즉시 삭제
+
+        resp.addCookie(cookie);
+    }
 }

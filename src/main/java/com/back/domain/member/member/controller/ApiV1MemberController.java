@@ -80,6 +80,18 @@ public class ApiV1MemberController {
         );
     }
 
+    // HttpOnly 쿠키는 자바스크립트가 못 지운다 → 로그아웃(쿠키 삭제)은 서버만 해줄 수 있다.
+    @DeleteMapping("/logout")
+    @Operation(summary = "로그아웃")
+    public RsData<Void> logout() {
+        rq.deleteCookie("apiKey");
+
+        return new RsData<>(
+                "200-1",
+                "로그아웃 되었습니다."
+        );
+    }
+
     // 열쇠(apiKey)만 있으면 "내가 누구인지" 알 수 있다 → 앱이 화면에 내 이름을 띄울 때 쓴다.
     @GetMapping("/me")
     @Transactional(readOnly = true)
