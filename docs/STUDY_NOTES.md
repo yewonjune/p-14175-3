@@ -737,3 +737,21 @@
   - 그렇다고 기능을 전부 MemberService 로 옮기면 MemberService 가 너무 커진다(한 클래스는 한 가지 일만)
 - 순서: 테스트 먼저(로그인 응답/쿠키에 accessToken, 로그아웃 때 삭제) 실패 확인 → 구현 → 통과
 - 강의 코드와 다르게 한 점: 테스트에서 accessToken 쿠키의 HttpOnly 를 확인할 때 apiKey 쿠키를 보던 것을 accessToken 쿠키로 고쳤다
+
+## 75강 - getActor 가 accessToken 을 먼저 쓴다 (apiKey 는 필수, accessToken 은 선택)
+- 핵심: 요청에 accessToken 이 있고 진짜면 그걸로 회원을 확인한다. 없거나 가짜거나 만료됐으면 예전처럼 apiKey 로 확인한다.
+- 왜: 엑세스 토큰은 20분이면 끝난다. 그때 로그인이 풀리면 안 되니까, 오래 가는 apiKey 가 뒤를 받쳐 준다.
+- 열쇠를 보내는 방법
+  - 헤더 : `Authorization: Bearer apiKey` 또는 `Authorization: Bearer apiKey accessToken` (공백으로 구분)
+  - 쿠키 : apiKey 쿠키, accessToken 쿠키
+- getActor 순서
+  1. 헤더(없으면 쿠키)에서 apiKey, accessToken 을 꺼낸다
+  2. apiKey 가 없으면 401-1 (apiKey 는 필수)
+  3. accessToken 이 있으면 `memberService.payload(accessToken)` → 진짜면 그 안의 id 로 회원을 찾는다
+  4. 3번에서 못 찾았으면 apiKey 로 회원을 찾는다. 없으면 401-3
+- 아직 남은 것: 3번에서 `findById` 로 여전히 DB 를 본다(임시 코드). 다음에 DB 조회 없이 토큰 내용만으로 회원 객체를 만들 예정.
+- `MemberService` 에 `payload(accessToken)`, `findById(id)` 추가 (AuthTokenService 는 계속 감춘다)
+- 추가한 테스트(강의에 없음)
+  - `t13` : apiKey 가 틀려도 accessToken 이 올바르면 통과 → accessToken 이 먼저 쓰인다는 증거
+  - `t14` : accessToken 이 가짜여도 apiKey 가 올바르면 통과 → apiKey 가 뒤를 받친다는 증거
+- 포스트맨: 컬렉션 Authorization 을 `Bearer {{apiKey}} {{accessToken}}` 으로, 로그인 요청의 Post Response Script 에서 apiKey 와 accessToken 을 둘 다 컬렉션 변수에 저장
