@@ -24,7 +24,7 @@ import java.util.List;
 @RequestMapping("/api/v1/posts")
 @RequiredArgsConstructor
 @Tag(name = "ApiV1PostController", description = "API 글 컨트롤러")
-@SecurityRequirement(name = "bearerAuth") // 문서의 Authorize 에 넣은 열쇠를 이 컨트롤러의 요청에 붙인다
+@SecurityRequirement(name = "bearerAuth")
 public class ApiV1PostController {
     private final PostService postService;
     private final Rq rq;
@@ -55,9 +55,7 @@ public class ApiV1PostController {
     @DeleteMapping("/{id}")
     @Transactional
     @Operation(summary = "삭제")
-    public RsData<Void> delete(
-            @PathVariable int id
-    ) {
+    public RsData<Void> delete(@PathVariable int id) {
         Member actor = rq.getActor();
 
         Post post = postService.findById(id).get();

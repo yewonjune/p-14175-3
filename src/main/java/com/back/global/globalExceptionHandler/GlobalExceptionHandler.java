@@ -34,28 +34,26 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // @Validated 컨트롤러에서 @RequestParam 같은 메서드 파라미터 검증이 실패했을 때
-    // MethodArgumentNotValidException 과 같은 "필드-코드-메세지" 형식으로 맞춘다.
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<RsData<Void>> handle(ConstraintViolationException ex) {
-        String msg = ex.getConstraintViolations()
+        String message = ex.getConstraintViolations()
                 .stream()
                 .map(violation -> {
-                    // propertyPath 예: write.username -> username
                     String field = violation.getPropertyPath().toString().split("\\.", 2)[1];
-                    // messageTemplate 예: {jakarta.validation.constraints.NotBlank.message} -> NotBlank
-                    String[] templateBits = violation.getMessageTemplate().split("\\.");
-                    String code = templateBits[templateBits.length - 2];
+                    String[] messageTemplateBits = violation.getMessageTemplate()
+                            .split("\\.");
+                    String code = messageTemplateBits[messageTemplateBits.length - 2];
+                    String _message = violation.getMessage();
 
-                    return "%s-%s-%s".formatted(field, code, violation.getMessage());
+                    return "%s-%s-%s".formatted(field, code, _message);
                 })
-                .sorted(Comparator.naturalOrder())
+                .sorted(Comparator.comparing(String::toString))
                 .collect(Collectors.joining("\n"));
 
         return new ResponseEntity<>(
                 new RsData<>(
                         "400-1",
-                        msg
+                        message
                 ),
                 BAD_REQUEST
         );
@@ -92,8 +90,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // @RequestHeader 로 필수 헤더를 받는데 요청에 그 헤더가 아예 없을 때
-    // 다른 검증 오류와 같은 "필드-코드-메세지" 형식으로 맞춘다.
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<RsData<Void>> handle(MissingRequestHeaderException ex) {
         return new ResponseEntity<>(
@@ -109,7 +105,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // ResponseEntity 로 감싸지 않고, 응답 객체에 상태코드를 직접 세팅한 뒤 RsData 를 그대로 반환
     @ExceptionHandler(ServiceException.class)
     public RsData<Void> handle(ServiceException ex, HttpServletResponse response) {
         RsData<Void> rsData = ex.getRsData();

@@ -61,7 +61,6 @@ public class Post extends BaseEntity {
         return comments.remove(postComment);
     }
 
-    // 권한체크(인가)는 "이 글을(를) 누가 고칠 수 있나" 라는 글의 규칙 → 글 스스로 판단한다.
     public void checkActorCanModify(Member actor) {
         if (!author.equals(actor))
             throw new ServiceException("403-1", "%d번 글 수정 권한이 없습니다.".formatted(getId()));

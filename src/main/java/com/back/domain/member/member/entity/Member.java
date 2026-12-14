@@ -16,9 +16,14 @@ public class Member extends BaseEntity {
     private String username;
     private String password;
     private String nickname;
-    // username/password 대신 쓸 신분증. 추측하기 어려운 랜덤 값(UUID, 36자)
     @Column(unique = true)
     private String apiKey;
+
+    public Member(int id, String username, String name) {
+        setId(id);
+        this.username = username;
+        setName(name);
+    }
 
     public Member(String username, String password, String nickname) {
         this.username = username;
@@ -27,12 +32,14 @@ public class Member extends BaseEntity {
         this.apiKey = UUID.randomUUID().toString();
     }
 
-    // 화면/응답에서 "작성자 이름"으로 쓸 값. 지금은 nickname 을 그대로 쓴다.
     public String getName() {
         return nickname;
     }
 
-    // apiKey 를 원하는 값으로 바꾼다. (샘플 회원의 apiKey 를 외우기 쉽게 만들 때 사용)
+    public void setName(String name) {
+        this.nickname = name;
+    }
+
     public void modifyApiKey(String apiKey) {
         this.apiKey = apiKey;
     }

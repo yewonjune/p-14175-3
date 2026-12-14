@@ -31,7 +31,6 @@ public class PostComment extends BaseEntity {
         this.content = content;
     }
 
-    // 권한체크(인가)는 "이 댓글을(를) 누가 고칠 수 있나" 라는 댓글의 규칙 → 댓글 스스로 판단한다.
     public void checkActorCanModify(Member actor) {
         if (!author.equals(actor))
             throw new ServiceException("403-1", "%d번 댓글 수정 권한이 없습니다.".formatted(getId()));

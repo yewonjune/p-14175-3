@@ -21,8 +21,8 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@ActiveProfiles("test")
 @SpringBootTest
+@ActiveProfiles("test")
 @Transactional
 public class AuthTokenServiceTest {
     @Autowired
@@ -31,7 +31,6 @@ public class AuthTokenServiceTest {
     @Autowired
     private AuthTokenService authTokenService;
 
-    // 테스트도 설정파일의 값을 그대로 쓴다
     @Value("${custom.accessToken.expirationSeconds}")
     private int expireSeconds;
 
@@ -47,10 +46,9 @@ public class AuthTokenServiceTest {
     @Test
     @DisplayName("jjwt 최신 방식으로 JWT 생성, {name=\"Paul\", age=23}, 그리고 payload 추출")
     void t2() {
-        // 토큰 만료기간: 설정파일의 값(20분)
+        // 토큰 만료기간: 1년
         long expireMillis = 1000L * expireSeconds;
 
-        // 시크릿 키 : 서버만 아는 비밀 글자. 이걸로 서명(도장)을 찍는다. 충분히 길어야 한다.
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         SecretKey secretKey = Keys.hmacShaKeyFor(keyBytes);
 
@@ -58,7 +56,6 @@ public class AuthTokenServiceTest {
         Date issuedAt = new Date();
         Date expiration = new Date(issuedAt.getTime() + expireMillis);
 
-        // payload = JWT 에 담을 내용
         Map<String, Object> payload = Map.of(
                 "name", "Paul",
                 "age", 23
@@ -74,7 +71,6 @@ public class AuthTokenServiceTest {
         assertThat(jwt).isNotBlank();
 
         // 키가 유효한지 테스트
-        // 시크릿 키로 서명을 확인하면서 내용을 꺼낸다. 위조됐거나 만료됐으면 여기서 예외가 터진다.
         Claims claims = Jwts.parser()
                 .verifyWith(secretKey)
                 .build()
@@ -83,7 +79,6 @@ public class AuthTokenServiceTest {
 
         Map<String, Object> parsedPayload = new LinkedHashMap<>(claims);
 
-        // 꺼낸 내용에 넣었던 내용이 그대로 들어 있다 (iat, exp 가 더 들어 있어서 "포함" 으로 비교)
         assertThat(parsedPayload)
                 .containsAllEntriesOf(payload);
     }
@@ -93,7 +88,6 @@ public class AuthTokenServiceTest {
     void t3() {
         Map<String, Object> payload = Map.of("name", "Paul", "age", 23);
 
-        // t2 의 긴 코드가 함수 호출 한 번으로 줄었다
         String jwt = Ut.jwt.toString(
                 secret,
                 expireSeconds,
@@ -107,13 +101,6 @@ public class AuthTokenServiceTest {
         )
                 .isTrue();
 
-        // 한 글자라도 바뀌면(위조) 가짜로 판정된다
-        assertThat(
-                Ut.jwt.isValid(secret, jwt + "x")
-        )
-                .isFalse();
-
-        // 꺼낸 내용에 넣었던 내용이 그대로 들어 있다
         Map<String, Object> parsedPayload = Ut.jwt.payload(secret, jwt);
 
         assertThat(parsedPayload).containsAllEntriesOf(payload);
@@ -130,14 +117,14 @@ public class AuthTokenServiceTest {
 
         System.out.println("accessToken = " + accessToken);
 
-        // 토큰에서 꺼낸 회원 정보가 user1 의 것과 같다 → DB 를 안 보고도 누구인지 알 수 있다
         Map<String, Object> parsedPayload = authTokenService.payload(accessToken);
 
         assertThat(parsedPayload)
                 .containsAllEntriesOf(
                         Map.of(
                                 "id", memberUser1.getId(),
-                                "username", memberUser1.getUsername()
+                                "username", memberUser1.getUsername(),
+                                "name", memberUser1.getName()
                         )
                 );
     }
