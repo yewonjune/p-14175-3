@@ -119,4 +119,4 @@ accessToken이 만료됐거나 틀렸으면 apiKey로 회원을 찾고, 새 acce
 
 ## 학습 노트
 
-강의별로 배운 내용은 [`docs/STUDY_NOTES.md`](docs/STUDY_NOTES.md)에 정리합니다. (현재 75강까지)
+강의별로 배운 내용은 [`docs/STUDY_NOTES.md`](docs/STUDY_NOTES.md)에 정리합니다. (현재 122강까지)
